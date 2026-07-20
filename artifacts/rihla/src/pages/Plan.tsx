@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { useLocation } from 'wouter';
+import { useLocation, useSearch } from 'wouter';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Check, Sparkles, MapPin, ChevronRight } from 'lucide-react';
@@ -127,6 +127,42 @@ function transformAIResponse(itinerary: Record<string, unknown>): TripWithDays {
   };
 }
 
+// Pre-filled answers for each experience card on the home page
+const PRESETS: Record<string, { label: string; answers: Record<string, unknown> }> = {
+  sunset: {
+    label: 'Sunset Escape',
+    answers: { visitReason: 'weekend_escape', durationDays: '1', groupType: 'couple', budget: 'Comfortable', interests: ['Entertainment', 'Photography'] },
+  },
+  coffee: {
+    label: 'Coffee Lover',
+    answers: { visitReason: 'just_exploring', durationDays: '1', groupType: 'solo', budget: 'Moderate', interests: ['Coffee & Cafés', 'Food & Dining'] },
+  },
+  heritage: {
+    label: 'Heritage Journey',
+    answers: { visitReason: 'first_visit', durationDays: '2', groupType: 'solo', budget: 'Moderate', interests: ['Culture & Heritage', 'Photography'] },
+  },
+  night: {
+    label: 'Riyadh After Dark',
+    answers: { visitReason: 'weekend_escape', durationDays: '1', groupType: 'friends', budget: 'Comfortable', interests: ['Nightlife', 'Entertainment', 'Food & Dining'] },
+  },
+  food: {
+    label: 'Food Explorer',
+    answers: { visitReason: 'just_exploring', durationDays: '1', groupType: 'couple', budget: 'Moderate', interests: ['Food & Dining', 'Coffee & Cafés'] },
+  },
+  photo: {
+    label: 'Photography Tour',
+    answers: { visitReason: 'just_exploring', durationDays: '2', groupType: 'solo', budget: 'Moderate', interests: ['Photography', 'Culture & Heritage'] },
+  },
+  luxury: {
+    label: 'Luxury Experience',
+    answers: { visitReason: 'weekend_escape', durationDays: '2', groupType: 'couple', budget: 'Luxury', interests: ['Luxury Experiences', 'Food & Dining'] },
+  },
+  nature: {
+    label: 'Nature Escape',
+    answers: { visitReason: 'weekend_escape', durationDays: '1', groupType: 'solo', budget: 'Budget', interests: ['Nature & Parks', 'Photography'] },
+  },
+};
+
 const LOADING_STAGES = [
   { icon: '✨', key: 'plan.loading.msg1' },
   { icon: '📍', key: 'plan.loading.msg2' },
@@ -138,10 +174,12 @@ const LOADING_STAGES = [
 export default function Plan() {
   const { t } = useTranslation();
   const [, setLocation] = useLocation();
+  const search = useSearch();
   const { setGenerating, setCurrentTrip } = useTripStore();
 
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
+  const [presetLabel, setPresetLabel] = useState<string | null>(null);
   const [textInput, setTextInput] = useState('');
   const [isGeneratingFlow, setIsGeneratingFlow] = useState(false);
   const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
@@ -160,6 +198,17 @@ export default function Plan() {
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [currentStep, answers]);
+
+  // Detect ?preset=<id> from Home page experience cards and auto-generate
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const preset = params.get('preset');
+    if (preset && PRESETS[preset]) {
+      setPresetLabel(PRESETS[preset].label);
+      handleGenerate(PRESETS[preset].answers);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSelectOption = (questionId: string, value: string, isMulti: boolean) => {
     if (isMulti) {
@@ -193,7 +242,8 @@ export default function Plan() {
     handleGenerate();
   };
 
-  const handleGenerate = async () => {
+  const handleGenerate = async (overrideAnswers?: Record<string, unknown>) => {
+    const a = overrideAnswers ?? answers;
     setIsGeneratingFlow(true);
     setGenerating(true);
     setStreamedChars(0);
@@ -206,12 +256,12 @@ export default function Plan() {
 
       const payload = {
         preferences: {
-          visitReason: (answers.visitReason as string) || 'Exploring',
-          durationDays: parseInt((answers.durationDays as string) || '3'),
-          groupType: (answers.groupType as string) || 'Solo',
-          budget: (answers.budget as string) || 'Moderate',
-          interests: (answers.interests as string[]) || ['Culture & Heritage', 'Food & Dining'],
-          additionalNotes: (answers.additionalNotes as string) || null,
+          visitReason: (a.visitReason as string) || 'Exploring',
+          durationDays: parseInt((a.durationDays as string) || '3'),
+          groupType: (a.groupType as string) || 'Solo',
+          budget: (a.budget as string) || 'Moderate',
+          interests: (a.interests as string[]) || ['Culture & Heritage', 'Food & Dining'],
+          additionalNotes: (a.additionalNotes as string) || null,
           language: storedLanguage,
         },
       };
@@ -401,6 +451,11 @@ export default function Plan() {
             transition={{ duration: 0.4 }}
             className="text-center max-w-sm"
           >
+            {presetLabel && (
+              <p className="text-sm font-semibold text-primary uppercase tracking-widest mb-3">
+                {presetLabel}
+              </p>
+            )}
             <p className="text-2xl font-semibold text-foreground mb-2">
               {t(stage.key)}
             </p>
