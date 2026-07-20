@@ -107,7 +107,38 @@ export default function Itinerary() {
       setLocation('/profile');
       return;
     }
-    createTrip.mutate({ data: currentTrip as any }, {
+
+    if (!currentTrip) return;
+
+    // Strip DB-only fields and convert null → undefined so Zod accepts the payload
+    const payload = {
+      title:           currentTrip.title,
+      summary:         currentTrip.summary,
+      estimatedBudget: currentTrip.estimatedBudget,
+      durationDays:    currentTrip.durationDays,
+      ...(currentTrip.localSecret   ? { localSecret:   currentTrip.localSecret }   : {}),
+      ...(currentTrip.whyThisPlan?.length ? { whyThisPlan: currentTrip.whyThisPlan } : {}),
+      ...(currentTrip.coverImageUrl ? { coverImageUrl: currentTrip.coverImageUrl } : {}),
+      days: currentTrip.days.map((day, di) => ({
+        dayNumber: day.dayNumber ?? di + 1,
+        activities: day.activities.map((act, ai) => ({
+          time:              act.time,
+          title:             act.title,
+          description:       act.description,
+          location:          act.location,
+          latitude:          act.latitude,
+          longitude:         act.longitude,
+          estimatedCost:     act.estimatedCost,
+          estimatedDuration: act.estimatedDuration,
+          category:          act.category,
+          order:             act.order ?? ai,
+          ...(act.imageUrl ? { imageUrl: act.imageUrl } : {}),
+          ...(act.reason   ? { reason:   act.reason }   : {}),
+        })),
+      })),
+    };
+
+    createTrip.mutate({ data: payload as any }, {
       onSuccess: () => {
         toast({ title: '✓ Trip saved!', description: 'Find it any time under Saved.' });
         queryClient.invalidateQueries({ queryKey: getListTripsQueryKey() });

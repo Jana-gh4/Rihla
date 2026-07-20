@@ -94,15 +94,24 @@ export default function Home() {
           className="absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none select-none"
         />
 
-        {/* Thin gradient at the very top so the nav bar blends */}
+        {/*
+          Tall top gradient: holds the full cream BG across the text area,
+          then fades out so the illustration is fully visible at the bottom.
+          - 0–55 %  → solid cream   (badge + heading + subtitle readable)
+          - 55–72 % → fade to clear (transition zone above buildings)
+          - 72–100% → illustration fully visible
+        */}
         <div
-          className="absolute top-0 left-0 right-0 h-32 pointer-events-none"
-          style={{ background: `linear-gradient(to bottom, ${HERO_BG} 0%, transparent 100%)` }}
+          className="absolute top-0 left-0 right-0 pointer-events-none"
+          style={{
+            height: '72%',
+            background: `linear-gradient(to bottom, ${HERO_BG} 0%, ${HERO_BG} 55%, transparent 100%)`,
+          }}
         />
 
-        {/* Gradient at the very bottom so the skyline transitions cleanly */}
+        {/* Bottom fade so the skyline dissolves into the next section */}
         <div
-          className="absolute bottom-0 left-0 right-0 h-24 pointer-events-none"
+          className="absolute bottom-0 left-0 right-0 h-28 pointer-events-none"
           style={{ background: `linear-gradient(to top, ${HERO_BG} 0%, transparent 100%)` }}
         />
 
