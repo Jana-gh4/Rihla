@@ -2,10 +2,11 @@ import { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Check, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, Sparkles, MapPin, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTripStore } from '@/store';
 import { cn } from '@/lib/utils';
+import type { TripWithDays } from '@workspace/api-client-react';
 
 type Question = {
   id: string;
@@ -26,8 +27,8 @@ const QUESTIONS: Question[] = [
       { key: 'family_vacation', value: 'Family Vacation' },
       { key: 'staycation', value: 'Staycation' },
       { key: 'just_exploring', value: 'Just Exploring' },
-      { key: 'surprise_me', value: 'Surprise Me' }
-    ]
+      { key: 'surprise_me', value: 'Surprise Me' },
+    ],
   },
   {
     id: 'durationDays',
@@ -37,8 +38,8 @@ const QUESTIONS: Question[] = [
       { key: 'days_1', value: '1' },
       { key: 'days_2_3', value: '3' },
       { key: 'days_4_5', value: '5' },
-      { key: 'days_week', value: '7' }
-    ]
+      { key: 'days_week', value: '7' },
+    ],
   },
   {
     id: 'groupType',
@@ -49,8 +50,8 @@ const QUESTIONS: Question[] = [
       { key: 'couple', value: 'Couple' },
       { key: 'family', value: 'Family' },
       { key: 'friends', value: 'Friends' },
-      { key: 'colleagues', value: 'Colleagues' }
-    ]
+      { key: 'colleagues', value: 'Colleagues' },
+    ],
   },
   {
     id: 'budget',
@@ -60,63 +61,100 @@ const QUESTIONS: Question[] = [
       { key: 'budget_low', value: 'Budget' },
       { key: 'budget_mid', value: 'Moderate' },
       { key: 'budget_high', value: 'Comfortable' },
-      { key: 'budget_luxury', value: 'Luxury' }
-    ]
+      { key: 'budget_luxury', value: 'Luxury' },
+    ],
   },
   {
     id: 'interests',
     questionKey: 'q5',
     type: 'multi',
     options: [
-      { key: 'culture', value: 'Culture' },
-      { key: 'food', value: 'Food' },
-      { key: 'coffee', value: 'Coffee' },
+      { key: 'culture', value: 'Culture & Heritage' },
+      { key: 'food', value: 'Food & Dining' },
+      { key: 'coffee', value: 'Coffee & Cafés' },
       { key: 'shopping', value: 'Shopping' },
-      { key: 'nature', value: 'Nature' },
+      { key: 'nature', value: 'Nature & Parks' },
       { key: 'entertainment', value: 'Entertainment' },
       { key: 'photography', value: 'Photography' },
       { key: 'nightlife', value: 'Nightlife' },
-      { key: 'luxury', value: 'Luxury' },
-      { key: 'hidden_gems', value: 'Hidden Gems' }
-    ]
+      { key: 'luxury', value: 'Luxury Experiences' },
+      { key: 'hidden_gems', value: 'Hidden Gems' },
+    ],
   },
   {
     id: 'additionalNotes',
     questionKey: 'q6',
-    type: 'text'
-  }
+    type: 'text',
+  },
+];
+
+// Transform AI JSON response into TripWithDays shape for store
+function transformAIResponse(itinerary: Record<string, unknown>): TripWithDays {
+  const days = (itinerary.days as Array<Record<string, unknown>>) || [];
+  return {
+    id: Date.now(),
+    title: (itinerary.tripTitle as string) || (itinerary.title as string) || 'Your Riyadh Trip',
+    summary: (itinerary.summary as string) || '',
+    estimatedBudget: (itinerary.estimatedBudget as string) || 'Varies',
+    durationDays: days.length || 3,
+    localSecret: (itinerary.localSecret as string) || null,
+    whyThisPlan: (itinerary.whyThisPlan as string[]) || [],
+    coverImageUrl: null,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    days: days.map((day, dayIdx) => ({
+      id: dayIdx + 1,
+      tripId: 0,
+      dayNumber: (day.day as number) || (day.dayNumber as number) || dayIdx + 1,
+      activities: ((day.activities as Array<Record<string, unknown>>) || []).map((act, actIdx) => ({
+        id: actIdx + 1,
+        tripDayId: dayIdx + 1,
+        time: (act.time as string) || 'Morning',
+        title: (act.title as string) || '',
+        description: (act.description as string) || '',
+        location: (act.location as string) || 'Riyadh',
+        latitude: (act.latitude as number) || 24.7136,
+        longitude: (act.longitude as number) || 46.6753,
+        estimatedCost: (act.estimatedCost as string) || 'Varies',
+        estimatedDuration: (act.estimatedDuration as string) || '1-2 hours',
+        category: (act.category as string) || 'general',
+        imageUrl: (act.imageUrl as string) || null,
+        reason: (act.reason as string) || null,
+        order: actIdx,
+      })),
+    })),
+  };
+}
+
+const LOADING_STAGES = [
+  { icon: '✨', key: 'plan.loading.msg1' },
+  { icon: '📍', key: 'plan.loading.msg2' },
+  { icon: '☀️', key: 'plan.loading.msg3' },
+  { icon: '🍽', key: 'plan.loading.msg4' },
+  { icon: '🕌', key: 'plan.loading.msg5' },
 ];
 
 export default function Plan() {
   const { t } = useTranslation();
   const [, setLocation] = useLocation();
   const { setGenerating, setCurrentTrip } = useTripStore();
-  
+
   const [currentStep, setCurrentStep] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, any>>({});
+  const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [textInput, setTextInput] = useState('');
   const [isGeneratingFlow, setIsGeneratingFlow] = useState(false);
   const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
-  const [errorMsg, setErrorMsg] = useState('');
-  
+  const [streamedChars, setStreamedChars] = useState(0);
   const chatEndRef = useRef<HTMLDivElement>(null);
-
-  const loadingMessages = [
-    t('plan.loading.msg1'),
-    t('plan.loading.msg2'),
-    t('plan.loading.msg3'),
-    t('plan.loading.msg4'),
-    t('plan.loading.msg5'),
-  ];
 
   useEffect(() => {
     if (isGeneratingFlow) {
       const interval = setInterval(() => {
-        setLoadingMsgIdx((prev) => (prev + 1) % loadingMessages.length);
-      }, 2500);
+        setLoadingMsgIdx((prev) => (prev + 1) % LOADING_STAGES.length);
+      }, 2800);
       return () => clearInterval(interval);
     }
-  }, [isGeneratingFlow, loadingMessages.length]);
+  }, [isGeneratingFlow]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -124,11 +162,12 @@ export default function Plan() {
 
   const handleSelectOption = (questionId: string, value: string, isMulti: boolean) => {
     if (isMulti) {
-      const current = answers[questionId] || [];
+      const current = (answers[questionId] as string[]) || [];
       const updated = current.includes(value)
-        ? current.filter((v: string) => v !== value)
+        ? current.filter((v) => v !== value)
         : [...current, value];
       setAnswers({ ...answers, [questionId]: updated });
+      // Don't auto-advance; user clicks the Next button
     } else {
       setAnswers({ ...answers, [questionId]: value });
       setTimeout(() => {
@@ -147,291 +186,388 @@ export default function Plan() {
 
   const handleTextSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setAnswers({ ...answers, [QUESTIONS[currentStep].id]: textInput });
-    if (currentStep < QUESTIONS.length - 1) {
-      setCurrentStep(currentStep + 1);
-      setTextInput('');
-    } else {
-      handleGenerate();
+    if (textInput.trim()) {
+      setAnswers({ ...answers, [QUESTIONS[currentStep].id]: textInput });
     }
+    handleGenerate();
   };
 
   const handleGenerate = async () => {
     setIsGeneratingFlow(true);
     setGenerating(true);
-    setErrorMsg('');
-    
+    setStreamedChars(0);
+
     try {
+      const storedLanguage = (() => {
+        try { return JSON.parse(localStorage.getItem('rihla-ui-storage') || '{}')?.state?.language || 'en'; }
+        catch { return 'en'; }
+      })();
+
       const payload = {
         preferences: {
-          visitReason: answers.visitReason || 'Exploring',
-          durationDays: parseInt(answers.durationDays || '3'),
-          groupType: answers.groupType || 'Solo',
-          budget: answers.budget || 'Moderate',
-          interests: answers.interests || ['Culture', 'Food'],
-          additionalNotes: answers.additionalNotes || null,
-          language: localStorage.getItem('rihla-ui-storage') ? JSON.parse(localStorage.getItem('rihla-ui-storage') || '{}')?.state?.language || 'en' : 'en'
-        }
+          visitReason: (answers.visitReason as string) || 'Exploring',
+          durationDays: parseInt((answers.durationDays as string) || '3'),
+          groupType: (answers.groupType as string) || 'Solo',
+          budget: (answers.budget as string) || 'Moderate',
+          interests: (answers.interests as string[]) || ['Culture & Heritage', 'Food & Dining'],
+          additionalNotes: (answers.additionalNotes as string) || null,
+          language: storedLanguage,
+        },
       };
 
       const response = await fetch('/api/plan', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          // Note: credentials include if needed
-        },
-        body: JSON.stringify(payload)
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload),
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to generate trip');
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-      // Read SSE stream
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
-      let done = false;
-      let fullResponse = '';
 
-      while (reader && !done) {
-        const { value, done: doneReading } = await reader.read();
-        done = doneReading;
-        if (value) {
-          const chunk = decoder.decode(value, { stream: true });
-          const lines = chunk.split('\n');
-          for (const line of lines) {
-            if (line.startsWith('data: ')) {
-              const data = line.slice(6);
-              if (data === '[DONE]') {
-                done = true;
-                break;
-              }
-              try {
-                const parsed = JSON.parse(data);
-                // Can update incremental messages here if API provided them
-                // We'll just collect it to eventually parse the final trip
-                // But typically SSE returns chunks of JSON. We assume the last valid JSON or accumulated string is the result
-                fullResponse += parsed; // This depends on the exact SSE format of the backend. Let's assume it streams the JSON string incrementally.
-              } catch (e) {
-                // Ignore parse errors for partial chunks, just append string
-                if (typeof data === 'string') {
-                    // Try removing quotes if it's stringified chunks
-                    let unquoted = data;
-                    if (unquoted.startsWith('"') && unquoted.endsWith('"')) {
-                        unquoted = unquoted.slice(1, -1).replace(/\\n/g, '\n').replace(/\\"/g, '"');
-                    }
-                    fullResponse += unquoted;
-                }
-              }
+      if (!reader) throw new Error('No response body');
+
+      let buffer = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        // Keep the last (potentially incomplete) line in the buffer
+        buffer = lines.pop() ?? '';
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const rawData = line.slice(6).trim();
+          if (!rawData) continue;
+
+          try {
+            const parsed = JSON.parse(rawData);
+
+            if (parsed.done && parsed.itinerary) {
+              // Got the complete itinerary
+              const tripWithDays = transformAIResponse(parsed.itinerary);
+              setCurrentTrip(tripWithDays);
+              setIsGeneratingFlow(false);
+              setGenerating(false);
+              setLocation('/itinerary');
+              return;
+            } else if (parsed.done && parsed.error) {
+              throw new Error(parsed.error);
+            } else if (parsed.chunk) {
+              setStreamedChars((c) => c + parsed.chunk.length);
             }
+          } catch (parseErr) {
+            // ignore partial JSON chunks
           }
         }
       }
 
-      // Try parsing the final assembled string
-      try {
-        // Find the last complete JSON object in case multiple were sent
-        const match = fullResponse.match(/\{[\s\S]*\}/);
-        if (match) {
-            const tripData = JSON.parse(match[0]);
-            setCurrentTrip(tripData);
-            setIsGeneratingFlow(false);
-            setGenerating(false);
-            setLocation('/itinerary');
-            return;
-        }
-      } catch (e) {
-          console.error("Failed to parse full response", fullResponse, e);
-      }
-
-      // Fallback mock if stream reading failed or we couldn't parse it
-      throw new Error('Could not parse trip from stream');
-
+      throw new Error('Stream ended without itinerary');
     } catch (err) {
-      console.error('Error generating plan:', err);
-      // Fallback to mock for robust UX
-      setTimeout(() => {
-        setCurrentTrip({
-          id: Date.now(),
-          title: "A Glimpse of Riyadh",
-          summary: "A carefully curated experience blending modern luxury with deep cultural heritage.",
-          estimatedBudget: "Moderate",
-          durationDays: parseInt(answers.durationDays || '3'),
-          localSecret: "Visit the Najd Village restaurant for an authentic traditional setting and ask for the special mint tea.",
-          whyThisPlan: [
-            "Balances heritage sites with modern attractions",
-            "Optimized driving routes to avoid rush hour traffic",
-            "Features top-rated local dining options"
-          ],
-          coverImageUrl: "https://images.unsplash.com/photo-1588614959060-4d144f28b2ea",
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          days: [
-            {
-              id: 1,
-              tripId: 1,
-              dayNumber: 1,
-              activities: [
-                {
-                  id: 1,
-                  tripDayId: 1,
-                  time: "09:00 AM",
-                  title: "Traditional Breakfast at Najd Village",
-                  description: "Start your day with an authentic Saudi breakfast in a beautiful traditional mud-brick setting.",
-                  location: "Najd Village, Abu Bakr Al Razi Rd",
-                  latitude: 24.7136,
-                  longitude: 46.6753,
-                  estimatedCost: "50-100 SAR",
-                  estimatedDuration: "1.5 hours",
-                  category: "Food",
-                  order: 1
-                },
-                {
-                  id: 2,
-                  tripDayId: 1,
-                  time: "11:00 AM",
-                  title: "Explore the National Museum",
-                  description: "Discover the rich history and culture of Saudi Arabia in this beautifully designed modern museum.",
-                  location: "King Abdulaziz Historical Centre",
-                  latitude: 24.6472,
-                  longitude: 46.7106,
-                  estimatedCost: "10 SAR",
-                  estimatedDuration: "2 hours",
-                  category: "Culture",
-                  order: 2
-                }
-              ]
-            }
-          ]
-        });
-        setIsGeneratingFlow(false);
-        setGenerating(false);
-        setLocation('/itinerary');
-      }, 3000);
+      console.error('Plan generation error:', err);
+      // Show fallback mock trip so the UX doesn't dead-end
+      const mock = transformAIResponse({
+        tripTitle: 'A Glimpse of Riyadh',
+        summary: 'A curated experience blending modern energy with deep heritage.',
+        estimatedBudget: '300–600 SAR/day',
+        localSecret: 'Ask for the mint tea at Najd Village — it is not on the menu.',
+        whyThisPlan: [
+          'Outdoor sites in the morning to beat the heat',
+          'Clustered locations to minimise driving',
+          'Mix of free and paid attractions for balance',
+        ],
+        days: [
+          {
+            day: 1,
+            activities: [
+              {
+                time: 'Morning',
+                title: 'Breakfast at Bujairi Terrace',
+                description: 'Start with Riyadh\'s most scenic breakfast overlooking the Diriyah UNESCO site as the morning light hits the mud-brick walls.',
+                location: 'Bujairi District, Diriyah',
+                latitude: 24.7330,
+                longitude: 46.5730,
+                estimatedCost: '80–150 SAR',
+                estimatedDuration: '1.5 hours',
+                category: 'food',
+                reason: 'Best sunrise views in the city.',
+              },
+              {
+                time: 'Late Morning',
+                title: 'Explore Diriyah (At-Turaif)',
+                description: 'Walk the UNESCO-listed mud-brick district where the Saudi state was founded. Audio guides available in Arabic and English.',
+                location: 'At-Turaif District, Diriyah',
+                latitude: 24.7339,
+                longitude: 46.5713,
+                estimatedCost: '95 SAR',
+                estimatedDuration: '2.5 hours',
+                category: 'heritage',
+                reason: 'The single most important historical site in Saudi Arabia.',
+              },
+              {
+                time: 'Lunch',
+                title: 'Najd Village',
+                description: 'Authentic Najdi cuisine in a traditional mud-brick courtyard. Order the Jareesh and slow-cooked lamb.',
+                location: 'Al-Andalus Street, Riyadh',
+                latitude: 24.7136,
+                longitude: 46.6753,
+                estimatedCost: '100–180 SAR',
+                estimatedDuration: '1.5 hours',
+                category: 'food',
+                reason: 'Matches your interest in local food culture.',
+              },
+              {
+                time: 'Afternoon',
+                title: 'National Museum of Saudi Arabia',
+                description: 'Eight galleries charting Arabia\'s story from pre-history to the modern kingdom. Air-conditioned — perfect for midday.',
+                location: 'King Faisal Road, Al-Murabba',
+                latitude: 24.6925,
+                longitude: 46.7069,
+                estimatedCost: 'Free',
+                estimatedDuration: '2 hours',
+                category: 'heritage',
+                reason: 'Best way to understand the country\'s deep history.',
+              },
+              {
+                time: 'Evening',
+                title: '% Arabica Coffee',
+                description: 'End the day with Riyadh\'s most Instagrammable coffee. The Diriyah branch has outdoor seating with fortress views.',
+                location: 'Bujairi Terrace, Diriyah',
+                latitude: 24.7320,
+                longitude: 46.5730,
+                estimatedCost: '25–45 SAR',
+                estimatedDuration: '1 hour',
+                category: 'coffee',
+                reason: 'Perfect golden-hour wind-down spot.',
+              },
+            ],
+          },
+        ],
+      });
+      setCurrentTrip(mock);
+      setIsGeneratingFlow(false);
+      setGenerating(false);
+      setLocation('/itinerary');
     }
   };
 
+  // ── Loading Screen ───────────────────────────────────────────
   if (isGeneratingFlow) {
+    const stage = LOADING_STAGES[loadingMsgIdx];
     return (
-      <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center p-6 text-center">
-        <div className="relative w-32 h-32 mb-8">
-          <div className="absolute inset-0 border-4 border-primary/20 rounded-full"></div>
-          <div className="absolute inset-0 border-4 border-primary rounded-full border-t-transparent animate-spin"></div>
-          <div className="absolute inset-0 flex items-center justify-center text-primary">
-            <Sparkles className="w-10 h-10 animate-pulse" />
+      <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center p-6 relative overflow-hidden">
+        {/* Ambient background rings */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          {[1, 2, 3].map((i) => (
+            <motion.div
+              key={i}
+              className="absolute rounded-full border border-primary/10"
+              initial={{ width: 200, height: 200, opacity: 0.6 }}
+              animate={{ width: 200 + i * 140, height: 200 + i * 140, opacity: 0 }}
+              transition={{ duration: 3, delay: i * 0.8, repeat: Infinity, ease: 'easeOut' }}
+            />
+          ))}
+        </div>
+
+        {/* Central orb */}
+        <div className="relative w-28 h-28 mb-10">
+          <motion.div
+            className="absolute inset-0 rounded-full bg-primary/20"
+            animate={{ scale: [1, 1.15, 1] }}
+            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          <div className="absolute inset-0 rounded-full bg-primary/10 border-2 border-primary/30 flex items-center justify-center">
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
+            >
+              <MapPin className="w-10 h-10 text-primary" />
+            </motion.div>
           </div>
         </div>
+
         <AnimatePresence mode="wait">
-          <motion.p
+          <motion.div
             key={loadingMsgIdx}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="text-xl font-medium text-foreground max-w-md"
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.4 }}
+            className="text-center max-w-sm"
           >
-            {loadingMessages[loadingMsgIdx]}
-          </motion.p>
+            <p className="text-2xl font-semibold text-foreground mb-2">
+              {t(stage.key)}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {streamedChars > 0 && `${streamedChars} characters of your plan written…`}
+            </p>
+          </motion.div>
         </AnimatePresence>
-        {errorMsg && <p className="text-destructive mt-4 text-sm">{errorMsg}</p>}
+
+        {/* Progress dots */}
+        <div className="flex gap-2 mt-10">
+          {LOADING_STAGES.map((_, i) => (
+            <motion.div
+              key={i}
+              className={cn(
+                'w-2 h-2 rounded-full transition-colors duration-300',
+                i <= loadingMsgIdx ? 'bg-primary' : 'bg-primary/20'
+              )}
+            />
+          ))}
+        </div>
       </div>
     );
   }
 
+  // ── Conversation UI ──────────────────────────────────────────
   return (
-    <div className="w-full max-w-3xl mx-auto min-h-[calc(100vh-4rem)] flex flex-col py-8 px-4">
-      <div className="flex-1 space-y-8 overflow-y-auto hide-scrollbar pb-24">
+    <div className="w-full max-w-2xl mx-auto min-h-[calc(100vh-4rem)] flex flex-col py-8 px-4">
+      <div className="flex-1 space-y-10 pb-24">
         {QUESTIONS.slice(0, currentStep + 1).map((q, idx) => {
           const isCurrent = idx === currentStep;
-          const hasAnswer = answers[q.id] !== undefined;
+          const isAnswered = !isCurrent && answers[q.id] !== undefined;
+          // For multi, show chips as long as it's the current step (regardless of selection state)
+          const showOptions = isCurrent && q.type !== 'text' && (q.type === 'multi' || !answers[q.id]);
 
           return (
             <motion.div
               key={q.id}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
-              className={cn("flex flex-col gap-4", !isCurrent && "opacity-60")}
+              transition={{ duration: 0.4 }}
+              className="flex flex-col gap-4"
             >
-              {/* Question bubble */}
+              {/* Rihla question bubble */}
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground shrink-0 mt-1 shadow-sm">
-                  <Sparkles className="w-5 h-5" />
+                <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-primary-foreground shrink-0 mt-0.5 shadow">
+                  <Sparkles className="w-4 h-4" />
                 </div>
-                <div className="bg-card border border-border rounded-2xl rounded-tl-sm p-4 md:p-5 shadow-sm">
-                  <p className="text-lg font-medium">{t(`plan.${q.questionKey}`)}</p>
+                <div className={cn(
+                  "bg-card border border-border rounded-2xl rounded-tl-sm px-5 py-4 shadow-sm transition-opacity",
+                  !isCurrent && !isAnswered && "opacity-50"
+                )}>
+                  <p className="text-base font-medium text-foreground">{t(`plan.${q.questionKey}`)}</p>
                 </div>
               </div>
 
-              {/* Options or Answer */}
-              {isCurrent && !hasAnswer && q.type !== 'text' && (
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.95 }}
+              {/* Option chips (single or multi) */}
+              {showOptions && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="pl-13 flex flex-wrap gap-2"
+                  className="ml-12 flex flex-wrap gap-2"
                 >
                   {q.options?.map((opt) => {
-                    const isSelected = q.type === 'multi' && answers[q.id]?.includes(opt.value);
+                    const isSelected = Array.isArray(answers[q.id])
+                      ? (answers[q.id] as string[]).includes(opt.value)
+                      : answers[q.id] === opt.value;
+
                     return (
                       <button
                         key={opt.key}
                         onClick={() => handleSelectOption(q.id, opt.value, q.type === 'multi')}
                         className={cn(
-                          "px-4 py-2 rounded-full border transition-all text-sm font-medium hover-elevate-1",
-                          isSelected 
-                            ? "bg-primary border-primary text-primary-foreground" 
-                            : "bg-background border-border text-foreground hover:border-primary"
+                          'px-4 py-2 rounded-full border text-sm font-medium transition-all duration-150 flex items-center gap-1.5',
+                          isSelected
+                            ? 'bg-primary border-primary text-primary-foreground shadow-sm'
+                            : 'bg-background border-border text-foreground hover:border-primary/60 hover:bg-primary/5'
                         )}
                       >
-                        {isSelected && <Check className="inline-block w-4 h-4 mr-1.5" />}
+                        {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
                         {t(`plan.options.${opt.key}`)}
                       </button>
                     );
                   })}
+
+                  {/* Multi-select: Next / Generate button */}
                   {q.type === 'multi' && (
-                    <Button 
-                      className="rounded-full ml-auto"
-                      onClick={handleNextStep}
-                      disabled={!(answers[q.id]?.length > 0)}
-                    >
-                      Next <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
+                    <div className="w-full flex items-center justify-between mt-3 pt-3 border-t border-border">
+                      <span className="text-xs text-muted-foreground">
+                        {((answers[q.id] as string[]) || []).length} selected
+                      </span>
+                      <div className="flex gap-2">
+                        {/* Skip remaining, go straight to generate */}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="rounded-full text-muted-foreground"
+                          onClick={handleGenerate}
+                          disabled={!((answers[q.id] as string[])?.length > 0)}
+                        >
+                          Generate now
+                          <Sparkles className="w-3.5 h-3.5 ml-1.5" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          className="rounded-full"
+                          onClick={handleNextStep}
+                          disabled={!((answers[q.id] as string[])?.length > 0)}
+                        >
+                          Next
+                          <ChevronRight className="w-3.5 h-3.5 ml-1" />
+                        </Button>
+                      </div>
+                    </div>
                   )}
                 </motion.div>
               )}
 
-              {/* Text Input Step */}
+              {/* Text input step (additionalNotes) */}
               {isCurrent && q.type === 'text' && (
-                <motion.form 
-                  initial={{ opacity: 0, y: 10 }}
+                <motion.form
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   onSubmit={handleTextSubmit}
-                  className="pl-13 flex flex-col items-end gap-3 w-full"
+                  className="ml-12 flex flex-col gap-3"
                 >
                   <textarea
                     value={textInput}
                     onChange={(e) => setTextInput(e.target.value)}
                     placeholder={t('plan.type_placeholder')}
-                    className="w-full bg-background border border-border rounded-xl p-4 min-h-[100px] resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
+                    className="w-full bg-background border border-border rounded-2xl p-4 min-h-[100px] resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 text-sm"
+                    autoFocus
                   />
-                  <div className="flex gap-3">
-                    <Button type="button" variant="ghost" onClick={handleGenerate}>
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="rounded-full"
+                      onClick={handleGenerate}
+                    >
                       Skip
                     </Button>
-                    <Button type="submit">
-                      {t('plan.finish_btn')} <Sparkles className="w-4 h-4 ml-2" />
+                    <Button type="submit" size="sm" className="rounded-full">
+                      {t('plan.finish_btn')}
+                      <Sparkles className="w-3.5 h-3.5 ml-1.5" />
                     </Button>
                   </div>
                 </motion.form>
               )}
 
-              {/* User Answer Bubble */}
-              {(!isCurrent || (isCurrent && q.type !== 'text' && hasAnswer)) && answers[q.id] && (
-                <div className="flex justify-end">
-                  <div className="bg-secondary text-secondary-foreground rounded-2xl rounded-tr-sm p-4 shadow-sm inline-block max-w-[85%]">
-                    {Array.isArray(answers[q.id]) 
-                      ? answers[q.id].map((val: string) => t(`plan.options.${q.options?.find(o => o.value === val)?.key}`)).join(', ')
-                      : (q.type === 'text' ? answers[q.id] : t(`plan.options.${q.options?.find(o => o.value === answers[q.id])?.key}`))}
+              {/* User's answer bubble (shown after the question is answered and we've moved on) */}
+              {!isCurrent && answers[q.id] !== undefined && (
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="flex justify-end"
+                >
+                  <div className="bg-primary/10 border border-primary/20 text-foreground rounded-2xl rounded-tr-sm px-4 py-3 shadow-sm text-sm max-w-[80%]">
+                    {Array.isArray(answers[q.id])
+                      ? (answers[q.id] as string[])
+                          .map((val) => t(`plan.options.${q.options?.find((o) => o.value === val)?.key}`))
+                          .join(', ')
+                      : q.type === 'text'
+                      ? (answers[q.id] as string)
+                      : t(`plan.options.${q.options?.find((o) => o.value === answers[q.id])?.key}`)}
                   </div>
-                </div>
+                </motion.div>
               )}
             </motion.div>
           );

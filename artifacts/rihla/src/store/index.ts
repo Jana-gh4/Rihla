@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { TripWithDays } from '@workspace/api-client-react';
+import i18n from '../i18n';
 
 interface UIState {
   language: 'en' | 'ar';
@@ -16,6 +17,8 @@ export const useUIStore = create<UIState>()(
       theme: 'light',
       setLanguage: (language) => {
         document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+        document.documentElement.lang = language;
+        i18n.changeLanguage(language); // actually switch all translations
         set({ language });
       },
       setTheme: (theme) => {
@@ -30,6 +33,8 @@ export const useUIStore = create<UIState>()(
       onRehydrateStorage: () => (state) => {
         if (state) {
           document.documentElement.dir = state.language === 'ar' ? 'rtl' : 'ltr';
+          document.documentElement.lang = state.language;
+          i18n.changeLanguage(state.language);
           const root = window.document.documentElement;
           root.classList.remove('light', 'dark');
           root.classList.add(state.theme);
@@ -69,17 +74,21 @@ interface ChatMessage {
 interface ChatState {
   isOpen: boolean;
   messages: ChatMessage[];
+  conversationId: number | null;
   toggleChat: () => void;
   addMessage: (msg: Omit<ChatMessage, 'id' | 'createdAt'>) => void;
   clearMessages: () => void;
+  setConversationId: (id: number | null) => void;
 }
 
 export const useChatStore = create<ChatState>((set) => ({
   isOpen: false,
   messages: [],
+  conversationId: null,
   toggleChat: () => set((state) => ({ isOpen: !state.isOpen })),
-  addMessage: (msg) => set((state) => ({ 
-    messages: [...state.messages, { ...msg, id: Math.random().toString(), createdAt: new Date() }] 
+  addMessage: (msg) => set((state) => ({
+    messages: [...state.messages, { ...msg, id: Math.random().toString(), createdAt: new Date() }]
   })),
-  clearMessages: () => set({ messages: [] })
+  clearMessages: () => set({ messages: [] }),
+  setConversationId: (id) => set({ conversationId: id }),
 }));
