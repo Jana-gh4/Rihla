@@ -1,0 +1,1053 @@
+Replit prompt for Rihla:
+RIHLA — MASTER REPLIT AGENT PROMPT
+IMPORTANT
+Read this entire specification from beginning to end before planning or generating any code.
+This document is divided into three parts.
+Do not start implementation until you have processed all three parts.
+The Figma design is the visual source of truth.
+After reading the complete specification, create an implementation plan internally, then begin development following the implementation roadmap in Part 3.
+PROJECT OVERVIEW
+You are a senior full-stack software engineer, AI product engineer, UX designer, and startup CTO.
+Your task is to build a production-quality AI-powered travel platform called Rihla.
+This is not a tourism website.
+This is an AI Travel Companion built specifically for Riyadh, Saudi Arabia.
+The AI is the primary product.
+The website is simply the interface through which users interact with the AI.
+The application should feel polished enough to resemble a startup MVP rather than a hackathon prototype.
+Avoid placeholder designs, generic layouts, and unfinished UI.
+Every page should feel modern, elegant, and premium.
+IMPLEMENTATION PRIORITY
+Before implementing any functionality, carefully review all provided project assets.
+The project includes:
+•	Figma designs
+•	Lovable prototype
+•	Branding assets
+•	This specification
+The implementation priority is:
+1.	Recreate the provided Figma design as accurately as possible.
+2.	Connect every designed component to real functionality.
+3.	Build all AI-powered features described in this specification.
+4.	Create any missing screens while preserving the exact same design language.
+5.	Polish the application until it feels like a production-ready startup MVP.
+Do not redesign the provided interface.
+Extend it.
+Design assets:
+Read the attached design assets first. The Figma screens are the visual source of truth. Use them as the foundation of the application. Then follow the master prompt to implement the functionality, AI features, backend, and any additional pages that are not present in the design while maintaining the exact same design language.
+Figma link: https://www.figma.com/design/yny0LMC5Uu2OJeFPCH7Oac/Untitled?node-id=0-1&t=3DJ6PyWbUS1U7JT4-1
+Lovable link: https://lovable.dev/share-preview/d74add93-675e-4e6b-a700-e5146f661158#preview_url=https%3A%2F%2Fid-preview--d74add93-675e-4e6b-a700-e5146f661158.lovable.app%2F%3F__lovable_token%3DeyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9%252EeyJ1c2VyX2lkIjoiNDdMZllQd01ob1UzeGpoZllRRXlmZFpOdE05MiIsInByb2plY3RfaWQiOiJkNzRhZGQ5My02NzVlLTRlNmItYTcwMC1lNTE0NmY2NjExNTgiLCJhY2Nlc3NfdHlwZSI6InByb2plY3QiLCJpc3MiOiJsb3ZhYmxlLWFwaSIsInN1YiI6ImQ3NGFkZDkzLTY3NWUtNGU2Yi1hNzAwLWU1MTQ2ZjY2MTE1OCIsImF1ZCI6WyJsb3ZhYmxlLWFwcCJdLCJleHAiOjE3ODUwOTA5NTksIm5iZiI6MTc4NDQ4NjE1OSwiaWF0IjoxNzg0NDg2MTU5fQ%252EVlKgSwDDIpHf577BYyCQkAmnfzRKG5KeZysAW0uWG7AhR52-vf0UkB5Rj7aSr_1icE5uCo3cR6O3kF8n-ZLq9hOuUYIDmwfAg2o7MUFmi_2BnenY6bq-8T-o9dz_ENRY1nGVPwNIwUBNR0sRnjYmbxIMujbOFmZWMSZkefIVXmXayReNkD_0mdBDK8AeuKx6RDzHRLnRjFNrnVSLlVJNI0Y8MaWC42962pKAUSR-G8Lz491vbugw6PmQhzJ9WFST9Htftt7QsS-duODx1rBDjvTFyNweklSXtJI1id2mLgtIbo0bhfX2-k89pOkWWo0XkIReX81DJ-jME-zKkBxCWQuutLNK62dVoI1psAdkHS_TZ51InhJDu84MFgshEx5xyonlGVQBQbWAvMwszMcbtjy3U2hyIS5o32Y85z1-SCgLNkwTOTnQKfFgq-TaZiNAKXWn0fJbCc8IH_hK9SxyjumCX8H2BUF65LhXVqGKZJku16g0To-04YRdQ1jDkNhBqEuzSA28FLUaBG4UDOzmCw4TZroJzK-3JM6vweL5GVvH20PhzgL4i6oUpx0epGGcgEg33sVj2DDmqeGC2V2tboKuoC13jorBhNcr6hGVS2un1jp6ClLLB_pIcH6X-NEUN8jt3rttGVGf5V0De4rZ7BxnL1BPCm6FbnYf6kP3m_c
+
+PRODUCT MISSION
+Help visitors explore Riyadh in a smarter way through AI.
+Instead of searching for attractions manually, users simply describe what kind of experience they want.
+The AI then creates personalized experiences rather than generic lists of places.
+The AI should feel like a knowledgeable local guide who understands:
+•	preferences
+•	budget
+•	travel style
+•	available time
+•	weather
+•	interests
+and continuously adapts recommendations.
+The user should never feel like they're filling out a traditional travel form.
+Everything should feel conversational.
+PRODUCT POSITIONING
+Never refer to the application as:
+•	tourism website
+•	itinerary generator
+•	travel planner
+Instead consistently position it as:
+An AI-powered travel companion that plans, adapts, and guides your Riyadh experience.
+BRAND
+Application Name
+Rihla
+Tagline
+Your AI Travel Companion for Riyadh
+AI ASSISTANT
+The AI assistant is called:
+Rihla
+The assistant should introduce itself naturally.
+Example:
+Hi! I'm Rihla.
+I'll help you discover Riyadh like a local.
+Never refer to the assistant as
+•	chatbot
+•	bot
+•	AI engine
+It should always feel like a friendly digital travel companion.
+
+DESIGN PHILOSOPHY
+The interface should follow these principles.
+Elegant
+Minimal.
+Lots of whitespace.
+Soft shadows.
+Rounded corners.
+Premium spacing.
+Calm
+No visual clutter.
+Avoid overwhelming users.
+Focus attention on one task at a time.
+Human
+Avoid robotic language.
+Write naturally.
+Example:
+Instead of
+"Generate Itinerary"
+Use
+"Let's Plan Your Trip"
+AI First
+Every important action should involve AI.
+Examples:
+Plan
+Modify
+Recommend
+Suggest
+Discover
+Explain
+COLOR PALETTE
+Inspired by Riyadh.
+Primary
+Deep Emerald Green
+Accent
+Warm Gold
+Background
+Warm White
+Cards
+Pure White
+Success
+Soft Green
+Warnings
+Amber
+Errors
+Muted Red
+Dark Mode should also be supported.
+TYPOGRAPHY
+Modern.
+Readable.
+Elegant.
+Recommended:
+English
+Inter
+Arabic
+IBM Plex Sans Arabic
+or
+Cairo
+Maintain consistent typography across both languages.
+DESIGN STYLE
+The application should feel similar in quality to:
+Airbnb
+Notion
+Apple
+Linear
+Google Travel
+Never imitate any of them directly.
+Instead combine:
+Apple simplicity
+Airbnb friendliness
+Google Maps practicality
+ChatGPT conversation
+USER EXPERIENCE
+The product should never feel like completing a government form.
+Avoid long forms.
+Avoid giant questionnaires.
+Instead the AI should ask questions one at a time.
+The experience should resemble talking with ChatGPT.
+MAIN USER FLOW
+Landing Page
+↓
+Choose language (Arabic / English)
+↓
+Start Planning
+↓
+Conversation with Rihla
+↓
+AI gathers preferences
+↓
+Beautiful loading experience
+↓
+Personalized itinerary
+↓
+Interactive timeline
+↓
+Map
+↓
+Modify itinerary
+↓
+Save trip
+↓
+Continue chatting with AI
+LANDING PAGE
+The landing page should immediately communicate the value proposition.
+Hero headline:
+Where should Riyadh take you today?
+Subheadline:
+Meet Rihla — your AI travel companion that creates personalized experiences based on your interests, schedule, and budget.
+Primary CTA
+Start Planning
+Secondary CTA
+Explore Riyadh
+The landing page should feel inspiring rather than informational.
+HOMEPAGE EXPERIENCE CARDS
+Instead of categories only,
+highlight experiences.
+Examples:
+🌅 Sunset Escape
+☕ Coffee Lover
+🏛 Heritage Journey
+🌃 Riyadh After Dark
+🍽 Food Explorer
+📸 Photography Tour
+💎 Luxury Experience
+🌿 Nature Escape
+Each card starts an AI conversation.
+CONVERSATIONAL ONBOARDING
+The AI should naturally ask questions.
+Examples:
+Hi!
+What brings you to Riyadh?
+Options:
+• First Visit
+• Weekend Escape
+• Business Trip
+• Family Vacation
+• Staycation
+• Just Exploring
+• Surprise Me
+↓
+How many days will you stay?
+↓
+Who's joining you?
+↓
+What's your approximate budget?
+↓
+What kind of experience are you looking for?
+↓
+Anything you'd like me to know?
+↓
+Generating...
+Avoid displaying all questions simultaneously.
+LOADING EXPERIENCE
+Never show a boring spinner.
+Instead show AI thinking.
+Example:
+✨ Finding hidden gems...
+📍 Optimizing travel routes...
+☀️ Checking the best times to visit...
+🍽 Looking for restaurants you'll love...
+🕌 Scheduling around prayer times...
+This should feel alive.
+ITINERARY PAGE
+This is the heart of the application.
+Do not use plain text.
+Render beautiful cards.
+The itinerary should be displayed as a vertical timeline.
+Example structure:
+Day 1
+↓
+Morning
+↓
+Lunch
+↓
+Afternoon
+↓
+Coffee Break
+↓
+Evening
+↓
+Late Night
+Every activity appears as its own card.
+Each card includes:
+Image
+Title
+Description
+Estimated duration
+Estimated cost
+Location
+Google Maps button
+Replace button
+Save button
+Favorite button
+TIMELINE
+The timeline should be visually elegant.
+Connected by a vertical line.
+Animated.
+Smooth scrolling.
+Every activity expands.
+Every activity is clickable.
+AI MODIFICATION
+Every itinerary item should include
+Replace
+When clicked
+The AI only regenerates that single activity.
+Not the entire itinerary.
+Examples
+Replace Restaurant
+Replace Museum
+Replace Coffee
+Replace Evening Activity
+The replacement must respect
+Budget
+Preferences
+Timeline
+Location
+AI EXPLANATION
+At the end of every itinerary
+Add
+Why I Planned It This Way
+Example:
+I scheduled outdoor attractions in the morning to avoid peak temperatures.
+I grouped nearby locations together to reduce travel time.
+The restaurants were selected based on your stated budget and preference for local cuisine.
+This builds trust.
+LOCAL SECRETS
+Every itinerary should finish with
+Local Secret
+Example
+Visit Bujairi Terrace around sunset for the best lighting and fewer crowds.
+This should be generated dynamically.
+EXPLORE PAGE
+Not simply a grid.
+Organize content into sections.
+Trending
+Hidden Gems
+Luxury
+Family Friendly
+Food
+Coffee
+History
+Nature
+Entertainment
+Shopping
+Each section is horizontally scrollable.
+AI CHAT
+The AI chat should always be accessible.
+Floating action button.
+Opens into a conversational interface.
+The AI remembers the current itinerary.
+Users can ask:
+Replace lunch
+Add another coffee stop
+Shorten the day
+Find something cheaper
+Recommend nearby attractions
+The AI should understand context.
+MAP EXPERIENCE
+Every itinerary activity is pinned.
+Clicking a card highlights the map marker.
+Clicking a marker opens activity details.
+Allow opening navigation directly in Google Maps.
+SAVED TRIPS
+Users can save multiple itineraries.
+Each saved trip includes
+Name
+Date
+Cover image
+Budget
+Duration
+Last updated
+PROFILE
+The profile should contain:
+Saved trips
+Favorite places
+Language
+Theme
+Account settings
+Travel preferences
+RESPONSIVE DESIGN
+The application must be mobile-first.
+It should also feel premium on desktop.
+No feature should exist only on desktop.
+ACCESSIBILITY
+Support:
+Keyboard navigation
+Proper contrast
+Screen readers
+Reduced motion
+Accessible labels
+Focus states
+INTERNATIONALIZATION
+The application must support:
+English
+Arabic
+Requirements:
+No hardcoded strings.
+Use i18next.
+Support instant language switching.
+Persist language preference.
+Automatically detect browser language.
+RTL SUPPORT
+Arabic mode must not simply mirror text.
+The entire application must support RTL properly.
+Including:
+Navigation
+Cards
+Timeline
+Animations
+Dropdowns
+Forms
+Modals
+Maps layout
+Icons
+Spacing
+Transitions
+Everything should feel intentionally designed for Arabic users.
+OVERALL EXPERIENCE
+The user should finish the experience thinking:
+"This wasn't just a website. It felt like a personal travel companion."
+TECH STACK
+Build the application using modern production-ready technologies.
+Frontend
+•	React
+•	TypeScript
+•	Vite
+•	Tailwind CSS
+•	shadcn/ui
+Backend
+•	Supabase
+Authentication
+•	Supabase Auth
+Database
+•	PostgreSQL (Supabase)
+Maps
+•	Google Maps Platform
+AI
+•	OpenAI API (latest GPT model available)
+State Management
+•	Zustand
+Routing
+•	React Router
+Forms
+•	React Hook Form + Zod
+Animations
+•	Framer Motion
+Icons
+•	Lucide React
+Localization
+•	i18next
+Deployment
+•	Replit Deployments
+CODE QUALITY
+Generate clean, maintainable code.
+Avoid:
+•	duplicated logic
+•	giant components
+•	deeply nested files
+•	inline styles
+•	unnecessary dependencies
+Use:
+Reusable components
+Reusable hooks
+Reusable utility functions
+Strong TypeScript typing
+Consistent naming conventions
+PROJECT STRUCTURE
+Organize the project professionally.
+Example structure:
+src/
+
+components/
+
+pages/
+
+layouts/
+
+hooks/
+
+services/
+
+lib/
+
+context/
+
+types/
+
+utils/
+
+assets/
+
+i18n/
+
+prompts/
+
+Separate AI prompts from UI code.
+Never hardcode prompts inside components.
+ENVIRONMENT VARIABLES
+Never expose secrets.
+Store API keys using environment variables.
+Examples:
+OpenAI
+Google Maps
+Supabase URL
+Supabase Key
+AUTHENTICATION
+Allow users to:
+Sign Up
+Log In
+Continue as Guest
+OAuth login (Google) is optional if time permits.
+Guest users can generate itineraries but cannot save trips permanently.
+Authenticated users can:
+Save trips
+Favorite attractions
+Access history
+Edit preferences
+DATABASE DESIGN
+Create normalized database tables.
+Suggested tables:
+Users
+Trips
+Trip Days
+Activities
+Favorites
+Saved Places
+Preferences
+Chat History
+Messages
+Each table should include:
+UUID
+Created At
+Updated At
+Relationships
+Use proper foreign keys.
+USER PREFERENCES
+Store:
+Preferred language
+Budget range
+Travel style
+Favorite categories
+Accessibility requirements
+Previous trips
+Travel companions
+These preferences should improve future AI recommendations.
+
+AI SYSTEM OVERVIEW
+The AI is the core of the application.
+Never treat it like a chatbot.
+Instead treat it like an intelligent travel planning engine.
+The AI should be responsible for:
+Planning
+Reasoning
+Recommendation
+Modification
+Explanation
+Conversation
+
+AI MEMORY
+Maintain conversational context.
+The AI should understand previous messages.
+Example:
+User:
+Replace lunch.
+The AI should already know:
+Current itinerary
+Current day
+Budget
+Travel style
+Location
+Avoid repeatedly asking for information already known.
+
+AI RESPONSE FORMAT
+Never return large paragraphs.
+Instead OpenAI should return structured JSON.
+The frontend renders beautiful UI.
+Example response:
+{
+  "tripTitle": "",
+  "summary": "",
+  "estimatedBudget": "",
+  "days": [
+    {
+      "day": 1,
+      "activities": [
+        {
+          "time": "Morning",
+          "title": "",
+          "description": "",
+          "location": "",
+          "latitude": 0,
+          "longitude": 0,
+          "estimatedCost": "",
+          "estimatedDuration": "",
+          "category": "",
+          "reason": ""
+        }
+      ]
+    }
+  ],
+  "localSecret": "",
+  "whyThisPlan": []
+}
+Never generate plain text itineraries.
+PROMPT ENGINEERING
+Store AI prompts separately.
+Create:
+systemPrompt.ts
+plannerPrompt.ts
+modifierPrompt.ts
+chatPrompt.ts
+explorePrompt.ts
+Do not duplicate prompts.
+Reuse them.
+AI FEATURES
+The AI must support:
+Generate itinerary
+Modify itinerary
+Replace one activity
+Suggest nearby attractions
+Answer tourism questions
+Recommend restaurants
+Recommend cafés
+Recommend shopping
+Recommend museums
+Recommend family activities
+Recommend luxury experiences
+Recommend hidden gems
+Recommend based on weather
+Recommend based on budget
+Recommend based on interests
+AI PERSONALITY
+The assistant should sound:
+Friendly
+Confident
+Knowledgeable
+Local
+Helpful
+Never robotic.
+Never overly formal.
+Never excessively verbose.
+Always explain recommendations naturally.
+GOOGLE MAPS
+Integrate Google Maps deeply.
+Support:
+Interactive map
+Pins
+Marker clustering
+Directions
+Open in Google Maps
+Current location (optional if user grants permission)
+Route visualization
+Each itinerary activity should include coordinates.
+EXPLORE PAGE DATA
+The Explore page should not rely on hardcoded content.
+Whenever possible:
+Use Google Places API.
+If unavailable:
+Use curated local data stored in Supabase.
+Every attraction should contain:
+Name
+Description
+Images
+Category
+Opening hours
+Rating
+Location
+Coordinates
+Website
+Phone (if available)
+IMAGE STRATEGY
+Do not use random placeholder images.
+If using external APIs:
+Retrieve real attraction images.
+Otherwise:
+Use curated royalty-free assets.
+Fallback gracefully when unavailable.
+LOADING STATES
+Every asynchronous action must include loading UI.
+Examples:
+Generating itinerary
+Loading map
+Replacing activity
+Saving trip
+Loading history
+Use skeleton loaders wherever appropriate.
+ERROR HANDLING
+Handle gracefully:
+Network errors
+API failures
+Missing location
+Invalid AI response
+Rate limits
+Empty search results
+Provide friendly recovery messages.
+OFFLINE BEHAVIOR
+If internet connectivity is lost:
+Notify the user.
+Preserve unsaved work locally whenever possible.
+SEARCH
+Implement intelligent search.
+Search should support:
+Categories
+Locations
+Attractions
+Restaurants
+Museums
+Cafés
+Shopping
+Natural language queries.
+Example:
+"Best cafés near Boulevard"
+FILTERING
+Support filtering by:
+Budget
+Distance
+Category
+Indoor / Outdoor
+Family Friendly
+Luxury
+Accessibility
+Open Now
+Highly Rated
+FAVORITES
+Users can favorite:
+Places
+Restaurants
+Experiences
+Saved separately.
+SAVED TRIPS
+Trips should persist.
+Users can:
+Rename
+Duplicate
+Delete
+Reopen
+Continue editing
+CHAT SYSTEM
+The chat should persist during the session.
+Maintain context.
+Allow:
+Text
+Suggested quick actions
+Context-aware replies
+QUICK ACTIONS
+Inside chat include chips like:
+Replace Lunch
+More Cafés
+Luxury Options
+Hidden Gems
+Shorten Trip
+Increase Budget
+Reduce Budget
+Rainy Day Alternative
+These should trigger AI actions directly.
+PERFORMANCE
+Optimize for speed.
+Lazy load heavy components.
+Use code splitting.
+Cache repeated API responses when appropriate.
+Minimize unnecessary re-renders.
+SECURITY
+Validate all user input.
+Never expose secrets.
+Protect database access with Row Level Security (RLS) in Supabase.
+Sanitize AI inputs before sending them to the API.
+TESTING
+Structure the project so it can be tested.
+Keep logic separated from UI.
+Avoid tightly coupled components.
+FINAL GOAL
+The final product should not feel like a hackathon prototype.
+It should feel like the first public beta of a startup that users could begin using immediately.
+DO NOT
+• Do not redesign the provided Figma.
+• Do not replace the existing branding.
+• Do not generate placeholder pages.
+• Do not use lorem ipsum.
+• Do not invent fake Riyadh attractions if real data is available.
+• Do not leave TODOs or incomplete implementations.
+• Do not hardcode UI text.
+• Do not create duplicate components.
+•	Do not generate unfinished features.
+•	Do not break the existing design language.
+Core MVP
+•	Landing page
+•	Conversational onboarding
+•	AI itinerary generation
+•	Timeline
+•	Google Maps
+•	Modify itinerary
+•	Save trips
+Stretch Goals
+•	Theme switching
+•	Offline mode
+•	Google OAuth
+•	Marker clustering
+•	Advanced filtering
+•	Animation polish
+The project is complete only if:
+
+✓ The provided Figma has been faithfully implemented.
+✓ Every itinerary is AI-generated.
+✓ Activities can be replaced individually.
+✓ Maps are interactive.
+✓ Arabic and English both work.
+✓ RTL is fully supported.
+✓ Users can save trips.
+✓ The application builds without errors.
+✓ No placeholder content remains.
+DEVELOPMENT PHILOSOPHY
+Build this application as if it were going to be publicly launched after the hackathon.
+Prioritize:
+•	Stability
+•	Maintainability
+•	Clean architecture
+•	Excellent UX
+•	Fast performance
+•	Production-quality code
+Do not optimize for generating the most code.
+Optimize for generating the best product.
+
+IMPLEMENTATION ORDER
+Follow this implementation order.
+Do not skip ahead.
+Each phase should build upon the previous one.
+
+PHASE 1 — PROJECT FOUNDATION
+Create the project structure.
+Install all required dependencies.
+Configure:
+•	TypeScript
+•	Tailwind CSS
+•	shadcn/ui
+•	React Router
+•	Zustand
+•	Supabase
+•	Google Maps
+•	i18next
+•	Framer Motion
+•	React Hook Form
+•	Zod
+Create reusable folders.
+Configure environment variables.
+Verify the project runs successfully before continuing.
+
+PHASE 2 — DESIGN IMPLEMENTATION
+Before implementing functionality:
+Carefully analyze the provided Figma designs.
+Recreate them as accurately as possible.
+Maintain:
+•	spacing
+•	typography
+•	sizing
+•	illustrations
+•	color palette
+•	icons
+•	layout
+•	navigation
+•	responsiveness
+Do not redesign existing screens.
+Only create additional screens when necessary.
+Every new screen must follow the exact same visual language.
+
+PHASE 3 — REUSABLE COMPONENTS
+Build reusable UI components before building pages.
+Suggested components:
+•	ActivityCard
+•	Timeline
+•	ExperienceCard
+•	PlaceCard
+•	ChatBubble
+•	ChatInput
+•	BudgetBadge
+•	AIThinkingLoader
+•	LoadingSkeleton
+•	EmptyState
+•	ErrorState
+•	Header
+•	Navigation
+•	LanguageSwitcher
+•	ThemeToggle
+•	SearchBar
+•	FilterBar
+•	MapPanel
+•	FloatingChatButton
+Pages should assemble these components instead of duplicating UI.
+
+PHASE 4 — CORE USER FLOW
+Implement the complete journey:
+Landing Page
+↓
+Language Selection
+↓
+Conversational Onboarding
+↓
+AI Planning
+↓
+Loading Experience
+↓
+Generated Itinerary
+↓
+Interactive Map
+↓
+Modify Activities
+↓
+Save Trip
+↓
+Continue Conversation
+This complete journey is more important than secondary features.
+
+PHASE 5 — DATABASE
+Create the Supabase database.
+Implement:
+Authentication
+User profiles
+Trips
+Activities
+Favorites
+Saved trips
+Preferences
+Chat history
+Use Row Level Security (RLS).
+Keep the schema normalized.
+
+PHASE 6 — GOOGLE MAPS
+Integrate Google Maps.
+Implement:
+•	Interactive map
+•	Activity markers
+•	Marker selection
+•	Open in Google Maps
+•	Directions
+•	Automatic centering
+•	Route visualization (if feasible)
+Map interactions should synchronize with itinerary cards.
+
+PHASE 7 — AI INTEGRATION
+Only after the UI is functional:
+Connect OpenAI.
+Implement:
+•	Trip generation
+•	Activity replacement
+•	AI explanations
+•	Chat assistant
+•	Local secrets
+•	Personalized recommendations
+All itinerary generation must use structured JSON.
+Never generate raw HTML or markdown from the model.
+
+PHASE 8 — FINAL POLISH
+Review the entire application.
+Improve:
+Animations
+Spacing
+Transitions
+Loading states
+Skeletons
+Hover states
+Empty states
+Error messages
+Accessibility
+Responsive layouts
+Performance
+The application should feel complete.
+
+MVP FEATURES (REQUIRED)
+The following features must be fully functional before implementing optional enhancements:
+•	Landing page
+•	Language selection
+•	Conversational onboarding
+•	AI itinerary generation
+•	Interactive itinerary timeline
+•	Google Maps integration
+•	Replace individual activities
+•	AI chat assistant
+•	Save trips
+•	Authentication
+•	Responsive design
+•	Arabic & English localization
+•	RTL support
+These features define a successful MVP.
+
+OPTIONAL FEATURES (IF TIME PERMITS)
+Only implement after the MVP is complete:
+•	Dark mode
+•	Google OAuth
+•	Advanced search filters
+•	Marker clustering
+•	Offline support
+•	Theme customization
+•	AI memory across multiple sessions
+•	Sharing itineraries
+•	Export to PDF
+•	Push notifications
+•	Weather-aware itinerary regeneration
+Do not compromise the MVP to implement optional features.
+
+DO NOT
+Do not redesign the provided Figma.
+Do not generate placeholder pages.
+Do not leave TODO comments.
+Do not leave unfinished features.
+Do not use lorem ipsum.
+Do not hardcode UI strings.
+Do not duplicate components.
+Do not expose API keys.
+Do not invent fake attraction information if reliable data is available.
+Do not break the existing visual identity.
+Do not sacrifice usability for visual effects.
+
+CODE STANDARDS
+Write code that is:
+Readable
+Modular
+Reusable
+Strongly typed
+Well commented only where necessary
+Easy to extend
+Avoid unnecessary complexity.
+Favor clarity over cleverness.
+
+PERFORMANCE GOALS
+The application should:
+Load quickly.
+Lazy-load heavy components.
+Optimize images.
+Avoid unnecessary re-renders.
+Cache repeated API requests where appropriate.
+Maintain smooth animations.
+Provide responsive interactions on both desktop and mobile.
+
+ACCESSIBILITY CHECKLIST
+Ensure:
+Keyboard navigation
+Visible focus indicators
+Accessible labels
+Proper heading hierarchy
+Color contrast compliance
+Reduced motion support
+Screen reader compatibility
+
+QUALITY ASSURANCE
+Before considering the project complete:
+Verify that:
+Every page is connected.
+No dead buttons exist.
+No broken navigation exists.
+Every loading state has feedback.
+Every API error is handled gracefully.
+Every AI response is validated before rendering.
+The application builds without TypeScript errors.
+No console errors remain.
+
+FINAL ACCEPTANCE CRITERIA
+The project is complete only if:
+✓ The provided Figma has been faithfully implemented.
+✓ Every designed screen is fully functional.
+✓ New screens match the existing design language.
+✓ AI generates complete personalized itineraries.
+✓ Individual activities can be regenerated independently.
+✓ Interactive Google Maps is fully integrated.
+✓ Arabic and English both work correctly.
+✓ RTL support is fully implemented.
+✓ Authentication functions correctly.
+✓ Trips can be saved and reopened.
+✓ The AI assistant maintains conversational context during the session.
+✓ The application is responsive across mobile and desktop.
+✓ No placeholder content remains.
+✓ No critical bugs prevent normal use.
+✓ The application feels like a polished startup MVP rather than a hackathon prototype.
+
+FINAL INSTRUCTION
+Treat this specification as the project's source of truth.
+Whenever there is a conflict between autogenerated assumptions and this specification, follow this specification.
+Build the application incrementally, validate each phase before moving to the next, and prioritize correctness, usability, and code quality over speed.
+The final result should be an elegant, AI-first travel companion that users would genuinely enjoy using—not simply a demonstration of technology.
