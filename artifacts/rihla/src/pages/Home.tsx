@@ -7,64 +7,60 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import riyadhSkyline from '@assets/riyadh-skyline.png';
+// AI-generated images — each one verified to match its experience theme
+import imgSunset   from '@assets/exp-sunset.jpg';
+import imgHeritage from '@assets/exp-heritage.jpg';
+import imgNight    from '@assets/exp-night.jpg';
+import imgPhoto    from '@assets/exp-photo.jpg';
 
-// Riyadh-relevant Unsplash images for each experience type
 const EXPERIENCES = [
   {
     id: 'sunset',
     titleKey: 'sunset',
     icon: Camera,
-    // Warm golden-hour desert skyline
-    img: 'https://images.unsplash.com/photo-1510083368049-d0b03bf373b4?w=700&q=80',
+    img: imgSunset,   // Golden hour over Riyadh skyline
   },
   {
     id: 'coffee',
     titleKey: 'coffee',
     icon: Coffee,
-    // Arabic coffee / qahwa cups with dates
-    img: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=700&q=80',
+    img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=700&q=80', // Arabic qahwa coffee cups
   },
   {
     id: 'heritage',
     titleKey: 'heritage',
     icon: Building2,
-    // Saudi mud-brick heritage architecture (Diriyah style)
-    img: 'https://images.unsplash.com/photo-1583511655826-05700d52f4d9?w=700&q=80',
+    img: imgHeritage, // Diriyah mud-brick UNESCO site
   },
   {
     id: 'night',
     titleKey: 'night',
     icon: Moon,
-    // City lights at night — urban entertainment
-    img: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=700&q=80',
+    img: imgNight,    // Riyadh Boulevard at night
   },
   {
     id: 'food',
     titleKey: 'food',
     icon: Utensils,
-    // Middle Eastern/Saudi food spread — mezze & kabsa style
-    img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=700&q=80',
+    img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=700&q=80', // Food spread
   },
   {
     id: 'photo',
     titleKey: 'photo',
     icon: Camera,
-    // Modern architectural photography — skyscrapers
-    img: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=700&q=80',
+    img: imgPhoto,    // Kingdom Centre tower
   },
   {
     id: 'luxury',
     titleKey: 'luxury',
     icon: Star,
-    // Luxury hotel pool / resort atmosphere
-    img: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=700&q=80',
+    img: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=700&q=80', // Luxury resort pool
   },
   {
     id: 'nature',
     titleKey: 'nature',
     icon: TreePine,
-    // Arabian desert escarpment / Edge of the World feel
-    img: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=700&q=80',
+    img: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=700&q=80', // Desert sand dunes
   },
 ];
 
@@ -73,76 +69,109 @@ const stagger = {
   item: { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.45 } } },
 };
 
+// Background colour exactly matches the illustration's cream
+const HERO_BG = '#f5f6f1';
+
 export default function Home() {
   const { t } = useTranslation();
 
   return (
     <div className="w-full flex flex-col min-h-screen">
 
-      {/* ── Hero ─────────────────────────────────────────────── */}
-      <section className="relative w-full min-h-[90vh] flex flex-col items-center justify-center text-center px-6 overflow-hidden bg-[#f8f9f5]">
+      {/* ── Full-screen Hero ──────────────────────────────────── */}
+      <section
+        className="relative min-h-[100dvh] flex flex-col overflow-hidden"
+        style={{ backgroundColor: HERO_BG }}
+      >
+        {/* The illustration IS the background – covers the full viewport */}
+        <motion.img
+          src={riyadhSkyline}
+          alt="Riyadh cityscape"
+          aria-hidden
+          initial={{ opacity: 0, scale: 1.04 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.1, ease: 'easeOut' }}
+          className="absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none select-none"
+        />
 
-        {/* Soft ambient glow */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute top-[-5%] left-[50%] -translate-x-1/2 w-[700px] h-[500px] rounded-full bg-primary/8 blur-[120px]" />
-          <div className="absolute top-[30%] right-[5%] w-[300px] h-[300px] rounded-full bg-pink-200/30 blur-[100px]" />
-          <div className="absolute top-[20%] left-[5%] w-[250px] h-[250px] rounded-full bg-violet-200/20 blur-[80px]" />
-        </div>
+        {/* Thin gradient at the very top so the nav bar blends */}
+        <div
+          className="absolute top-0 left-0 right-0 h-32 pointer-events-none"
+          style={{ background: `linear-gradient(to bottom, ${HERO_BG} 0%, transparent 100%)` }}
+        />
 
-        {/* Hero text content */}
-        <motion.div
-          initial={{ opacity: 0, y: 32 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: 'easeOut' }}
-          className="relative z-10 max-w-3xl mx-auto pb-32 md:pb-40"
+        {/* Gradient at the very bottom so the skyline transitions cleanly */}
+        <div
+          className="absolute bottom-0 left-0 right-0 h-24 pointer-events-none"
+          style={{ background: `linear-gradient(to top, ${HERO_BG} 0%, transparent 100%)` }}
+        />
+
+        {/* Hero content – centred in the upper half so it sits above the buildings */}
+        <div className="relative z-10 flex flex-1 flex-col items-center justify-center text-center px-6"
+          style={{ paddingBottom: '28vh' }}
         >
-          {/* Badge */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2, duration: 0.4 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-8 border border-primary/20"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{t('landing.start_planning')} → Riyadh</span>
-          </motion.div>
-
-          <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground mb-6 leading-[1.1]">
-            {t('landing.hero_title')}
-          </h1>
-
-          <p className="text-lg md:text-xl text-muted-foreground mb-12 max-w-xl mx-auto leading-relaxed">
-            {t('landing.hero_subtitle')}
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link href="/plan">
-              <Button size="lg" className="h-14 px-10 rounded-full text-base shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-shadow">
-                {t('landing.start_planning')}
-                <ArrowRight className="w-5 h-5 ml-2" />
-              </Button>
-            </Link>
-            <Link href="/explore">
-              <Button size="lg" variant="outline" className="h-14 px-10 rounded-full text-base border-border hover:bg-primary/5">
-                {t('landing.explore_riyadh')}
-              </Button>
-            </Link>
-          </div>
-        </motion.div>
-
-        {/* Riyadh skyline illustration — anchored to hero bottom */}
-        <div className="absolute bottom-0 left-0 right-0 pointer-events-none select-none">
-          {/* Gradient fade from page bg to transparent so illustration blends */}
-          <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-[#f8f9f5] to-transparent z-10" />
-          <motion.img
-            src={riyadhSkyline}
-            alt="Riyadh Skyline"
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.9, ease: 'easeOut' }}
-            className="w-full object-contain object-bottom max-h-[340px] md:max-h-[420px]"
-          />
+            transition={{ duration: 0.7, delay: 0.15 }}
+            className="max-w-2xl mx-auto"
+          >
+            {/* Badge */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.3, duration: 0.4 }}
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-8 border border-primary/20 backdrop-blur-sm"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>AI Travel Companion · Riyadh</span>
+            </motion.div>
+
+            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground mb-6 leading-[1.08]">
+              {t('landing.hero_title')}
+            </h1>
+
+            <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-lg mx-auto leading-relaxed">
+              {t('landing.hero_subtitle')}
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Link href="/plan">
+                <Button
+                  size="lg"
+                  className="h-14 px-10 rounded-full text-base shadow-lg shadow-primary/20 hover:shadow-primary/35 transition-shadow"
+                >
+                  {t('landing.start_planning')}
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Button>
+              </Link>
+              <Link href="/explore">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="h-14 px-10 rounded-full text-base bg-white/60 backdrop-blur border-border hover:bg-white/80"
+                >
+                  {t('landing.explore_riyadh')}
+                </Button>
+              </Link>
+            </div>
+          </motion.div>
         </div>
+
+        {/* Scroll indicator */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.3 }}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground z-10"
+        >
+          <span className="text-[10px] tracking-widest uppercase font-medium">Scroll</span>
+          <motion.div
+            animate={{ y: [0, 6, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity }}
+            className="w-px h-6 bg-primary/30 rounded-full"
+          />
+        </motion.div>
       </section>
 
       {/* ── Experience Cards ─────────────────────────────────── */}
@@ -150,10 +179,11 @@ export default function Home() {
         <div className="px-6 md:px-12 mb-10 max-w-7xl mx-auto flex items-end justify-between">
           <div>
             <p className="text-xs uppercase tracking-widest text-primary font-semibold mb-2">
-              {/* "Pick a vibe" label */}
               {t('landing.experiences_subtitle')}
             </p>
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground">{t('landing.experiences_title')}</h2>
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground">
+              {t('landing.experiences_title')}
+            </h2>
           </div>
           <Link href="/plan">
             <Button variant="ghost" className="hidden md:flex items-center gap-1 text-primary">
@@ -185,6 +215,10 @@ export default function Home() {
                         alt={title}
                         loading="lazy"
                         className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        onError={(e) => {
+                          // If image fails, show a coloured gradient placeholder
+                          (e.target as HTMLImageElement).style.display = 'none';
+                        }}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 

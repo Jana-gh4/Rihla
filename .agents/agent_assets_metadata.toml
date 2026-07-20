@@ -1,0 +1,26 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "gupFY8CvPjfn1mzB9JtOR"
+uri = "file://attached_assets/exp-sunset.jpg"
+type = "image"
+title = "Sunset Escape — Riyadh golden hour"
+
+[[outputs]]
+id = "YI78b30U3GZBRrLKkMxl-"
+uri = "file://attached_assets/exp-heritage.jpg"
+type = "image"
+title = "Heritage Journey — Diriyah"
+
+[[outputs]]
+id = "LIiuY1Lm_1qMZcdJwG13F"
+uri = "file://attached_assets/exp-night.jpg"
+type = "image"
+title = "Riyadh After Dark"
+
+[[outputs]]
+id = "GBHkdO9Np4U_VQlg5dtTk"
+uri = "file://attached_assets/exp-photo.jpg"
+type = "image"
+title = "Photography — Kingdom Centre"
