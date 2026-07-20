@@ -39,6 +39,10 @@ export default function FloatingChat() {
   /**
    * Parse any [TRIP_UPDATE]…[/TRIP_UPDATE] block out of the AI response,
    * apply the patches to the Zustand store, and return the clean display text.
+   *
+   * Supports two update types:
+   *  - "replace_activity" — swap individual activities by dayNumber + order
+   *  - "full_trip"        — replace the entire trip structure (days, title, duration, etc.)
    */
   const applyTripUpdate = (raw: string): string => {
     const match = raw.match(/\[TRIP_UPDATE\]([\s\S]*?)\[\/TRIP_UPDATE\]/);
@@ -46,27 +50,77 @@ export default function FloatingChat() {
 
     try {
       const patch = JSON.parse(match[1].trim()) as {
-        updates: Array<{
-          type: 'replace_activity';
+        type: 'replace_activity' | 'full_trip';
+        // replace_activity fields
+        updates?: Array<{
           dayNumber: number;
           order: number;
           activity: Record<string, unknown>;
         }>;
+        // full_trip fields
+        trip?: {
+          title?: string;
+          summary?: string;
+          estimatedBudget?: string;
+          durationDays?: number;
+          whyThisPlan?: string[];
+          localSecret?: string;
+          coverImageUrl?: string;
+          days: Array<{
+            dayNumber: number;
+            activities: Array<Record<string, unknown>>;
+          }>;
+        };
       };
 
-      // Deep-copy days so React picks up the change
-      const updatedDays = currentTrip.days.map(d => ({
-        ...d,
-        activities: [...d.activities],
-      }));
+      if (patch.type === 'full_trip' && patch.trip) {
+        // Replace the whole trip, preserving DB identity fields
+        const newDays = patch.trip.days.map((d, di) => {
+          // Try to reuse the existing day object (keeps id/tripId) if dayNumber matches
+          const existingDay = currentTrip.days.find(ed => ed.dayNumber === d.dayNumber)
+            ?? currentTrip.days[di]
+            ?? { id: di + 1, tripId: currentTrip.id, dayNumber: d.dayNumber };
 
-      for (const u of patch.updates ?? []) {
-        if (u.type === 'replace_activity') {
+          const newActivities = d.activities.map((a, ai) => {
+            const existingAct = (existingDay.activities ?? [])[ai];
+            return {
+              ...(existingAct ?? {}),
+              ...a,
+              id: existingAct?.id ?? (d.dayNumber * 100 + ai + 1),
+              tripDayId: existingDay.id,
+              order: (a.order as number) ?? ai,
+            } as typeof currentTrip.days[number]['activities'][number];
+          });
+
+          return {
+            ...existingDay,
+            dayNumber: d.dayNumber,
+            activities: newActivities,
+          };
+        });
+
+        setCurrentTrip({
+          ...currentTrip,
+          title:           patch.trip.title           ?? currentTrip.title,
+          summary:         patch.trip.summary         ?? currentTrip.summary,
+          estimatedBudget: patch.trip.estimatedBudget ?? currentTrip.estimatedBudget,
+          durationDays:    patch.trip.durationDays    ?? currentTrip.durationDays,
+          whyThisPlan:     patch.trip.whyThisPlan     ?? currentTrip.whyThisPlan,
+          localSecret:     patch.trip.localSecret     ?? currentTrip.localSecret,
+          days:            newDays,
+        });
+
+      } else if (patch.type === 'replace_activity' && patch.updates) {
+        // Swap individual activities
+        const updatedDays = currentTrip.days.map(d => ({
+          ...d,
+          activities: [...d.activities],
+        }));
+
+        for (const u of patch.updates) {
           const day = updatedDays.find(d => d.dayNumber === u.dayNumber);
           if (day) {
-            const idx = day.activities.findIndex(
-              a => (a as any).order === u.order,
-            );
+            const idx = day.activities.findIndex(a => (a as any).order === u.order);
             if (idx !== -1) {
               day.activities[idx] = {
                 ...day.activities[idx],
@@ -75,14 +129,14 @@ export default function FloatingChat() {
             }
           }
         }
-      }
 
-      setCurrentTrip({ ...currentTrip, days: updatedDays });
+        setCurrentTrip({ ...currentTrip, days: updatedDays });
+      }
     } catch (e) {
       console.error('Failed to apply TRIP_UPDATE', e);
     }
 
-    // Strip block + any leading blank line before it
+    // Strip block (+ any leading blank lines) from display text
     return raw.replace(/\n*\[TRIP_UPDATE\][\s\S]*?\[\/TRIP_UPDATE\]/, '').trim();
   };
 
