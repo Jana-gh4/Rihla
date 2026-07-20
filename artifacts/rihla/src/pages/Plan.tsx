@@ -107,7 +107,8 @@ function transformAIResponse(itinerary: Record<string, unknown>): TripWithDays {
       tripId: 0,
       dayNumber: (day.day as number) || (day.dayNumber as number) || dayIdx + 1,
       activities: ((day.activities as Array<Record<string, unknown>>) || []).map((act, actIdx) => ({
-        id: actIdx + 1,
+        // Use globally unique IDs so React keys don't collide across days
+        id: dayIdx * 100 + actIdx + 1,
         tripDayId: dayIdx + 1,
         time: (act.time as string) || 'Morning',
         title: (act.title as string) || '',

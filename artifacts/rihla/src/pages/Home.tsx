@@ -3,75 +3,68 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import {
   ArrowRight, Compass, MessageSquare, Sparkles, MapPin,
-  Coffee, Utensils, Camera, Building2, TreePine, Star, ShoppingBag, Moon
+  Coffee, Utensils, Camera, Building2, TreePine, Star, Moon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import riyadhSkyline from '@assets/riyadh-skyline.png';
 
-// Real Unsplash images — each carefully chosen to match the experience
+// Riyadh-relevant Unsplash images for each experience type
 const EXPERIENCES = [
   {
     id: 'sunset',
-    title: 'Sunset Escape',
-    subtitle: 'Golden hour over the skyline',
+    titleKey: 'sunset',
     icon: Camera,
-    img: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?w=700&q=80',
-    preset: 'sunset',
+    // Warm golden-hour desert skyline
+    img: 'https://images.unsplash.com/photo-1510083368049-d0b03bf373b4?w=700&q=80',
   },
   {
     id: 'coffee',
-    title: 'Coffee Lover',
-    subtitle: 'Specialty roasters & local brews',
+    titleKey: 'coffee',
     icon: Coffee,
-    img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=700&q=80',
-    preset: 'coffee',
+    // Arabic coffee / qahwa cups with dates
+    img: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=700&q=80',
   },
   {
     id: 'heritage',
-    title: 'Heritage Journey',
-    subtitle: 'Diriyah & old Riyadh charm',
+    titleKey: 'heritage',
     icon: Building2,
-    img: 'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=700&q=80',
-    preset: 'heritage',
+    // Saudi mud-brick heritage architecture (Diriyah style)
+    img: 'https://images.unsplash.com/photo-1583511655826-05700d52f4d9?w=700&q=80',
   },
   {
     id: 'night',
-    title: 'Riyadh After Dark',
-    subtitle: 'Boulevard & city lights',
+    titleKey: 'night',
     icon: Moon,
-    img: 'https://images.unsplash.com/photo-1519567770579-c2fc5436bcf8?w=700&q=80',
-    preset: 'night',
+    // City lights at night — urban entertainment
+    img: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=700&q=80',
   },
   {
     id: 'food',
-    title: 'Food Explorer',
-    subtitle: 'Local kitchens & global flavours',
+    titleKey: 'food',
     icon: Utensils,
-    img: 'https://images.unsplash.com/photo-1547592180-85f173990554?w=700&q=80',
-    preset: 'food',
+    // Middle Eastern/Saudi food spread — mezze & kabsa style
+    img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=700&q=80',
   },
   {
     id: 'photo',
-    title: 'Photography Tour',
-    subtitle: 'Iconic landmarks & architecture',
+    titleKey: 'photo',
     icon: Camera,
-    img: 'https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=700&q=80',
-    preset: 'photo',
+    // Modern architectural photography — skyscrapers
+    img: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=700&q=80',
   },
   {
     id: 'luxury',
-    title: 'Luxury Experience',
-    subtitle: 'Fine dining & five-star stays',
+    titleKey: 'luxury',
     icon: Star,
-    img: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=700&q=80',
-    preset: 'luxury',
+    // Luxury hotel pool / resort atmosphere
+    img: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=700&q=80',
   },
   {
     id: 'nature',
-    title: 'Nature Escape',
-    subtitle: 'Edge of the World & wadi walks',
+    titleKey: 'nature',
     icon: TreePine,
+    // Arabian desert escarpment / Edge of the World feel
     img: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=700&q=80',
-    preset: 'nature',
   },
 ];
 
@@ -87,18 +80,21 @@ export default function Home() {
     <div className="w-full flex flex-col min-h-screen">
 
       {/* ── Hero ─────────────────────────────────────────────── */}
-      <section className="relative w-full min-h-[88vh] flex flex-col items-center justify-center text-center px-6 overflow-hidden">
-        {/* Layered background glows */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-[-10%] left-[50%] -translate-x-1/2 w-[700px] h-[700px] rounded-full bg-primary/8 blur-[120px]" />
-          <div className="absolute bottom-0 right-[10%] w-[400px] h-[400px] rounded-full bg-accent/10 blur-[100px]" />
+      <section className="relative w-full min-h-[90vh] flex flex-col items-center justify-center text-center px-6 overflow-hidden bg-[#f8f9f5]">
+
+        {/* Soft ambient glow */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="absolute top-[-5%] left-[50%] -translate-x-1/2 w-[700px] h-[500px] rounded-full bg-primary/8 blur-[120px]" />
+          <div className="absolute top-[30%] right-[5%] w-[300px] h-[300px] rounded-full bg-pink-200/30 blur-[100px]" />
+          <div className="absolute top-[20%] left-[5%] w-[250px] h-[250px] rounded-full bg-violet-200/20 blur-[80px]" />
         </div>
 
+        {/* Hero text content */}
         <motion.div
           initial={{ opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: 'easeOut' }}
-          className="relative z-10 max-w-3xl mx-auto"
+          className="relative z-10 max-w-3xl mx-auto pb-32 md:pb-40"
         >
           {/* Badge */}
           <motion.div
@@ -108,7 +104,7 @@ export default function Home() {
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-8 border border-primary/20"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>AI Travel Companion for Riyadh</span>
+            <span>{t('landing.start_planning')} → Riyadh</span>
           </motion.div>
 
           <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground mb-6 leading-[1.1]">
@@ -134,88 +130,92 @@ export default function Home() {
           </div>
         </motion.div>
 
-        {/* Scroll hint */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground"
-        >
-          <span className="text-xs tracking-widest uppercase">Scroll</span>
-          <motion.div
-            animate={{ y: [0, 6, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-            className="w-0.5 h-6 bg-primary/30 rounded-full"
+        {/* Riyadh skyline illustration — anchored to hero bottom */}
+        <div className="absolute bottom-0 left-0 right-0 pointer-events-none select-none">
+          {/* Gradient fade from page bg to transparent so illustration blends */}
+          <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-[#f8f9f5] to-transparent z-10" />
+          <motion.img
+            src={riyadhSkyline}
+            alt="Riyadh Skyline"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5, duration: 0.9, ease: 'easeOut' }}
+            className="w-full object-contain object-bottom max-h-[340px] md:max-h-[420px]"
           />
-        </motion.div>
+        </div>
       </section>
 
       {/* ── Experience Cards ─────────────────────────────────── */}
-      <section className="w-full py-20 bg-card/50">
+      <section className="w-full py-20 bg-background">
         <div className="px-6 md:px-12 mb-10 max-w-7xl mx-auto flex items-end justify-between">
           <div>
-            <p className="text-xs uppercase tracking-widest text-primary font-semibold mb-2">Pick a vibe</p>
+            <p className="text-xs uppercase tracking-widest text-primary font-semibold mb-2">
+              {/* "Pick a vibe" label */}
+              {t('landing.experiences_subtitle')}
+            </p>
             <h2 className="text-3xl md:text-4xl font-bold text-foreground">{t('landing.experiences_title')}</h2>
-            <p className="text-muted-foreground mt-2">{t('landing.experiences_subtitle')}</p>
           </div>
           <Link href="/plan">
             <Button variant="ghost" className="hidden md:flex items-center gap-1 text-primary">
-              See all <ArrowRight className="w-4 h-4" />
+              {t('landing.start_planning')} <ArrowRight className="w-4 h-4" />
             </Button>
           </Link>
         </div>
 
         <div className="w-full overflow-x-auto hide-scrollbar pb-4">
           <div className="flex gap-4 px-6 md:px-12" style={{ width: 'max-content' }}>
-            {EXPERIENCES.map((exp, i) => (
-              <motion.div
-                key={exp.id}
-                initial={{ opacity: 0, x: 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: '-50px' }}
-                transition={{ delay: i * 0.07, duration: 0.5 }}
-              >
-                <Link href={`/plan?preset=${exp.preset}`}>
-                  <div className="group relative w-56 md:w-72 rounded-2xl overflow-hidden cursor-pointer shadow-md hover:shadow-2xl transition-all duration-500"
-                    style={{ aspectRatio: '3/4' }}>
-                    <img
-                      src={exp.img}
-                      alt={exp.title}
-                      loading="lazy"
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
-                    {/* Gradient overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+            {EXPERIENCES.map((exp, i) => {
+              const title = t(`landing.experiences.${exp.titleKey}.title`);
+              const subtitle = t(`landing.experiences.${exp.titleKey}.subtitle`);
+              return (
+                <motion.div
+                  key={exp.id}
+                  initial={{ opacity: 0, x: 20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, margin: '-50px' }}
+                  transition={{ delay: i * 0.07, duration: 0.5 }}
+                >
+                  <Link href={`/plan?preset=${exp.id}`}>
+                    <div
+                      className="group relative w-56 md:w-72 rounded-2xl overflow-hidden cursor-pointer shadow-md hover:shadow-2xl transition-all duration-500"
+                      style={{ aspectRatio: '3/4' }}
+                    >
+                      <img
+                        src={exp.img}
+                        alt={title}
+                        loading="lazy"
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
-                    {/* Category pill */}
-                    <div className="absolute top-4 left-4">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-white text-xs font-medium border border-white/20">
-                        <exp.icon className="w-3 h-3" />
-                        {exp.title}
-                      </span>
-                    </div>
+                      {/* Category pill */}
+                      <div className="absolute top-4 left-4">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-white text-xs font-medium border border-white/20">
+                          <exp.icon className="w-3 h-3" />
+                          {title}
+                        </span>
+                      </div>
 
-                    {/* Bottom content */}
-                    <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
-                      <h3 className="text-xl font-bold mb-1 group-hover:text-primary-foreground transition-colors">
-                        {exp.title}
-                      </h3>
-                      <p className="text-sm text-white/75 mb-4">{exp.subtitle}</p>
-                      <div className="flex items-center gap-1.5 text-xs text-white/60 group-hover:text-white/80 transition-colors">
-                        <span>Plan this</span>
-                        <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1 duration-200" />
+                      {/* Bottom content */}
+                      <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
+                        <h3 className="text-xl font-bold mb-1">{title}</h3>
+                        <p className="text-sm text-white/75 mb-4">{subtitle}</p>
+                        <div className="flex items-center gap-1.5 text-xs text-white/60 group-hover:text-white/80 transition-colors">
+                          <span>{t('landing.start_planning')}</span>
+                          <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1 duration-200" />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
+                  </Link>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* ── How it works ─────────────────────────────────────── */}
-      <section className="w-full py-28 px-6 md:px-12">
+      <section className="w-full py-28 px-6 md:px-12 bg-card/50">
         <div className="max-w-5xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -223,7 +223,6 @@ export default function Home() {
             viewport={{ once: true }}
             className="text-center mb-20"
           >
-            <p className="text-xs uppercase tracking-widest text-primary font-semibold mb-3">Simple process</p>
             <h2 className="text-3xl md:text-4xl font-bold">{t('landing.how_it_works')}</h2>
           </motion.div>
 
@@ -261,7 +260,7 @@ export default function Home() {
       </section>
 
       {/* ── CTA Banner ──────────────────────────────────────── */}
-      <section className="w-full px-6 md:px-12 pb-24">
+      <section className="w-full px-6 md:px-12 py-24">
         <div className="max-w-5xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -269,24 +268,22 @@ export default function Home() {
             viewport={{ once: true }}
             className="relative rounded-3xl bg-primary overflow-hidden p-12 md:p-16 text-center"
           >
-            {/* Decorative glows */}
             <div className="absolute top-0 left-1/4 w-64 h-64 bg-white/5 rounded-full blur-3xl" />
             <div className="absolute bottom-0 right-1/4 w-48 h-48 bg-white/5 rounded-full blur-3xl" />
-
             <div className="relative z-10">
               <Compass className="w-12 h-12 text-primary-foreground/60 mx-auto mb-6" />
               <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
-                Ready to discover Riyadh?
+                {t('landing.hero_title')}
               </h2>
               <p className="text-primary-foreground/70 mb-8 max-w-md mx-auto">
-                Tell Rihla what you love and get a hand-crafted itinerary in under a minute.
+                {t('landing.hero_subtitle')}
               </p>
               <Link href="/plan">
                 <Button
                   size="lg"
                   className="bg-white text-primary hover:bg-white/90 h-14 px-10 rounded-full text-base font-semibold shadow-xl"
                 >
-                  Start Planning for Free
+                  {t('landing.start_planning')}
                   <ArrowRight className="w-5 h-5 ml-2" />
                 </Button>
               </Link>

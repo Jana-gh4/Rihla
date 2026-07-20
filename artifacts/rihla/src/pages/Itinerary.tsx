@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, Link } from 'wouter';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useTripStore } from '@/store';
+import { useTripStore, useUIStore } from '@/store';
 import { Button } from '@/components/ui/button';
 import {
-  MapPin, Clock, DollarSign, Calendar, Heart,
+  MapPin, Clock, Calendar, Heart,
   Sparkles, RefreshCw, Loader2, ArrowLeft, Tag,
 } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
@@ -70,6 +70,7 @@ export default function Itinerary() {
   const { t } = useTranslation();
   const [, setLocation] = useLocation();
   const { currentTrip, setCurrentTrip } = useTripStore();
+  const { language } = useUIStore();
   const { data: authData } = useGetCurrentAuthUser();
   const createTrip = useCreateTrip();
   const queryClient = useQueryClient();
@@ -122,7 +123,12 @@ export default function Itinerary() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ tripId: currentTrip.id || 0, context: `User wants to replace "${activityTitle}"` }),
+        body: JSON.stringify({
+          tripId: currentTrip?.id || 0,
+          context: `User wants a different option instead of "${activityTitle}"`,
+          activityTitle,   // backend uses this when activity isn't in DB
+          language,        // so replacement is in the same language
+        }),
       });
 
       const reader = response.body?.getReader();
@@ -214,7 +220,7 @@ export default function Itinerary() {
             </div>
             <div className="flex items-center gap-4 mt-2.5 text-xs text-white/70">
               <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{currentTrip.durationDays} Days</span>
-              <span className="flex items-center gap-1"><DollarSign className="w-3.5 h-3.5" />{currentTrip.estimatedBudget}</span>
+              <span className="flex items-center gap-1">ر.س {currentTrip.estimatedBudget}</span>
             </div>
           </div>
         </div>
@@ -301,7 +307,7 @@ export default function Itinerary() {
 
                           return (
                             <motion.div
-                              key={activity.id}
+                              key={`${day.id}-${activity.id}`}
                               ref={(el) => { if (el) cardRefs.current[globalIdx] = el; }}
                               initial={{ opacity: 0, x: -10 }}
                               animate={{ opacity: 1, x: 0 }}
@@ -361,7 +367,7 @@ export default function Itinerary() {
                                       <Clock className="w-2.5 h-2.5" /> {activity.estimatedDuration}
                                     </span>
                                     <span className="flex items-center gap-1 text-[11px] bg-muted text-muted-foreground px-2 py-0.5 rounded-md border border-border">
-                                      <DollarSign className="w-2.5 h-2.5" /> {activity.estimatedCost}
+                                      ر.س {activity.estimatedCost}
                                     </span>
                                     <span className={cn('flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md border capitalize', catColor)}>
                                       <Tag className="w-2.5 h-2.5" /> {activity.category}

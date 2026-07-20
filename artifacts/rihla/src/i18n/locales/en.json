@@ -19,7 +19,17 @@
     "step_2": "Get a personalized plan",
     "step_2_desc": "I'll craft a beautiful, step-by-step itinerary just for you.",
     "step_3": "Tweak and perfect",
-    "step_3_desc": "Want to change lunch? Just ask and I'll adapt the plan instantly."
+    "step_3_desc": "Want to change lunch? Just ask and I'll adapt the plan instantly.",
+    "experiences": {
+      "sunset": { "title": "Sunset Escape", "subtitle": "Golden hour over the skyline" },
+      "coffee": { "title": "Coffee Lover", "subtitle": "Specialty roasters & local brews" },
+      "heritage": { "title": "Heritage Journey", "subtitle": "Diriyah & old Riyadh charm" },
+      "night": { "title": "Riyadh After Dark", "subtitle": "Boulevard & city lights" },
+      "food": { "title": "Food Explorer", "subtitle": "Local kitchens & Saudi flavours" },
+      "photo": { "title": "Photography Tour", "subtitle": "Iconic landmarks & architecture" },
+      "luxury": { "title": "Luxury Experience", "subtitle": "Fine dining & five-star stays" },
+      "nature": { "title": "Nature Escape", "subtitle": "Edge of the World & wadi walks" }
+    }
   },
   "plan": {
     "q1": "Hi! What brings you to Riyadh?",
@@ -63,11 +73,11 @@
     "type_placeholder": "Type your answer...",
     "finish_btn": "Finish & Generate",
     "loading": {
-      "msg1": "✨ Finding hidden gems...",
-      "msg2": "📍 Optimizing travel routes...",
-      "msg3": "☀️ Checking the best times to visit...",
-      "msg4": "🍽 Looking for restaurants you'll love...",
-      "msg5": "🕌 Scheduling around prayer times..."
+      "msg1": "Finding hidden gems in Riyadh...",
+      "msg2": "Optimising travel routes...",
+      "msg3": "Checking the best times to visit...",
+      "msg4": "Scouting restaurants you'll love...",
+      "msg5": "Scheduling around prayer times..."
     }
   },
   "itinerary": {
@@ -81,22 +91,29 @@
     "saved": "Saved!",
     "cost": "Est. Cost",
     "duration": "Duration",
-    "why_this_plan": "Why I Planned It This Way",
+    "why_this_plan": "Why I planned it this way",
     "local_secret": "Local Secret"
   },
   "explore": {
     "search_placeholder": "Search places, food, experiences...",
+    "search_results": "Search Results",
     "trending": "Trending Now",
     "hidden_gems": "Hidden Gems",
-    "luxury": "Luxury & Fine Dining",
+    "luxury": "Luxury Experiences",
     "family": "Family Friendly",
     "food": "Food & Dining",
     "coffee": "Coffee & Cafés",
     "history": "History & Heritage",
-    "nature": "Nature & Parks",
+    "nature": "Nature & Outdoors",
     "entertainment": "Entertainment",
     "shopping": "Shopping",
-    "no_results": "No places found"
+    "no_results": "No places found",
+    "detail": {
+      "opening_hours": "Opening Hours",
+      "add_to_plan": "Add to Plan",
+      "save": "Save",
+      "saved": "Saved"
+    }
   },
   "saved": {
     "title": "Saved Trips",
