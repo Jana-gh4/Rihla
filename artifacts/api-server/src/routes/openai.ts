@@ -111,6 +111,9 @@ router.post("/openai/conversations/:id/messages", async (req, res) => {
 
   const convId = paramsParsed.data.id;
   const userContent = bodyParsed.data.content;
+  // Optional: current trip JSON passed by the client so the AI has full context
+  const tripContext: string | undefined =
+    typeof req.body.tripContext === "string" ? req.body.tripContext : undefined;
 
   // Save user message
   await db.insert(messages).values({
@@ -126,7 +129,7 @@ router.post("/openai/conversations/:id/messages", async (req, res) => {
     .where(eq(messages.conversationId, convId));
 
   const chatMessages = [
-    { role: "system" as const, content: chatSystemPrompt() },
+    { role: "system" as const, content: chatSystemPrompt(tripContext) },
     ...history.map((m) => ({
       role: m.role as "user" | "assistant",
       content: m.content,
