@@ -1,10 +1,11 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { Compass, Calendar, DollarSign, MoreVertical, Trash2, Edit2, Loader2 } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { useListTrips, useDeleteTrip, getListTripsQueryKey } from '@workspace/api-client-react';
+import { useListTrips, useDeleteTrip, getListTripsQueryKey, getTrip } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTripStore } from '@/store';
 
@@ -27,9 +28,22 @@ export default function SavedTrips() {
     });
   };
 
-  const handleOpen = (trip: any) => {
-    setCurrentTrip(trip); // Note: we'd ideally fetch the full trip details first, but for now we set what we have
-    setLocation('/itinerary');
+  const [loadingTripId, setLoadingTripId] = useState<number | null>(null);
+
+  const handleOpen = async (trip: any) => {
+    setLoadingTripId(trip.id);
+    try {
+      // Fetch the full trip (with days + activities) before navigating
+      const full = await getTrip(trip.id);
+      setCurrentTrip(full as any);
+      setLocation('/itinerary');
+    } catch {
+      // fallback — navigate anyway so user isn't stuck
+      setCurrentTrip(trip);
+      setLocation('/itinerary');
+    } finally {
+      setLoadingTripId(null);
+    }
   };
 
   if (isLoading) {

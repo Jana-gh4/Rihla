@@ -95,9 +95,9 @@ export default function FloatingChat() {
                      }
                      try {
                         const parsed = JSON.parse(data);
-                        // accumulate the delta content
-                        if (parsed.delta) {
-                           streamText += parsed.delta;
+                        // server sends { content } per chunk
+                        if (parsed.content) {
+                           streamText += parsed.content;
                         }
                      } catch(e) {}
                   }
