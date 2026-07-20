@@ -1,0 +1,132 @@
+{
+  "nav": {
+    "home": "Home",
+    "plan": "Plan",
+    "explore": "Explore",
+    "saved": "Saved",
+    "profile": "Profile"
+  },
+  "landing": {
+    "hero_title": "Where should Riyadh take you today?",
+    "hero_subtitle": "Meet Rihla — your AI travel companion that creates personalized experiences based on your interests, schedule, and budget.",
+    "start_planning": "Start Planning",
+    "explore_riyadh": "Explore Riyadh",
+    "experiences_title": "Curated Experiences",
+    "experiences_subtitle": "Find the perfect vibe for your day",
+    "how_it_works": "How it works",
+    "step_1": "Tell me what you love",
+    "step_1_desc": "Share your interests, budget, and schedule in a quick chat.",
+    "step_2": "Get a personalized plan",
+    "step_2_desc": "I'll craft a beautiful, step-by-step itinerary just for you.",
+    "step_3": "Tweak and perfect",
+    "step_3_desc": "Want to change lunch? Just ask and I'll adapt the plan instantly."
+  },
+  "plan": {
+    "q1": "Hi! What brings you to Riyadh?",
+    "q2": "How many days will you stay?",
+    "q3": "Who's joining you?",
+    "q4": "What's your approximate budget per day?",
+    "q5": "What kind of experiences interest you most?",
+    "q6": "Anything else I should know?",
+    "options": {
+      "first_visit": "First Visit",
+      "weekend_escape": "Weekend Escape",
+      "business_trip": "Business Trip",
+      "family_vacation": "Family Vacation",
+      "staycation": "Staycation",
+      "just_exploring": "Just Exploring",
+      "surprise_me": "Surprise Me",
+      "days_1": "1 day",
+      "days_2_3": "2-3 days",
+      "days_4_5": "4-5 days",
+      "days_week": "A week+",
+      "solo": "Solo",
+      "couple": "Couple",
+      "family": "Family with kids",
+      "friends": "Group of friends",
+      "colleagues": "Business colleagues",
+      "budget_low": "Budget (< 200 SAR)",
+      "budget_mid": "Moderate (200-500 SAR)",
+      "budget_high": "Comfortable (500-1000 SAR)",
+      "budget_luxury": "Luxury (1000+ SAR)",
+      "culture": "Culture & Heritage",
+      "food": "Food & Dining",
+      "coffee": "Coffee & Cafés",
+      "shopping": "Shopping",
+      "nature": "Nature & Parks",
+      "entertainment": "Entertainment",
+      "photography": "Photography",
+      "nightlife": "Nightlife",
+      "luxury": "Luxury Experiences",
+      "hidden_gems": "Hidden Gems"
+    },
+    "type_placeholder": "Type your answer...",
+    "finish_btn": "Finish & Generate",
+    "loading": {
+      "msg1": "✨ Finding hidden gems...",
+      "msg2": "📍 Optimizing travel routes...",
+      "msg3": "☀️ Checking the best times to visit...",
+      "msg4": "🍽 Looking for restaurants you'll love...",
+      "msg5": "🕌 Scheduling around prayer times..."
+    }
+  },
+  "itinerary": {
+    "timeline": "Timeline",
+    "map": "Map",
+    "day": "Day",
+    "view_on_map": "View on Map",
+    "replace": "Replace",
+    "save": "Save Trip",
+    "saving": "Saving...",
+    "saved": "Saved!",
+    "cost": "Est. Cost",
+    "duration": "Duration",
+    "why_this_plan": "Why I Planned It This Way",
+    "local_secret": "Local Secret"
+  },
+  "explore": {
+    "search_placeholder": "Search places, food, experiences...",
+    "trending": "Trending Now",
+    "hidden_gems": "Hidden Gems",
+    "luxury": "Luxury & Fine Dining",
+    "family": "Family Friendly",
+    "food": "Food & Dining",
+    "coffee": "Coffee & Cafés",
+    "history": "History & Heritage",
+    "nature": "Nature & Parks",
+    "entertainment": "Entertainment",
+    "shopping": "Shopping",
+    "no_results": "No places found"
+  },
+  "saved": {
+    "title": "Saved Trips",
+    "no_trips": "You haven't saved any trips yet.",
+    "start_planning": "Start Planning",
+    "delete_trip": "Delete",
+    "rename_trip": "Rename",
+    "reopen_trip": "Reopen"
+  },
+  "profile": {
+    "title": "Profile",
+    "login": "Log In with Replit",
+    "logout": "Log Out",
+    "preferences": "Preferences",
+    "language": "Language",
+    "theme": "Theme",
+    "saved_trips": "Saved Trips",
+    "favorite_places": "Favorite Places",
+    "guest_msg": "Log in to save your trips and favorites permanently across devices."
+  },
+  "chat": {
+    "placeholder": "Ask me to change something...",
+    "title": "Chat with Rihla",
+    "quick_actions": {
+      "replace_lunch": "Replace lunch",
+      "more_cafes": "More cafés",
+      "luxury_options": "Luxury options",
+      "hidden_gems": "Hidden gems",
+      "shorten_trip": "Shorten trip",
+      "rainy_day": "Rainy day plan"
+    }
+  }
+}

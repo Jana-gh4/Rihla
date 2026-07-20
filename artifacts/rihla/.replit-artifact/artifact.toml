@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Rihla — AI Travel Companion"
+version = "1.0.0"
+id = "artifacts/rihla"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25399
+
+[services.development]
+run = "pnpm --filter @workspace/rihla run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/rihla", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/rihla/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25399"
+BASE_PATH = "/"

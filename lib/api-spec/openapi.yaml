@@ -3,13 +3,27 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Rihla AI Travel Companion API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: Auth
+    description: Browser and mobile authentication endpoints.
+  - name: openai
+    description: OpenAI AI chat, image, and audio operations
+  - name: trips
+    description: Trip and itinerary operations
+  - name: activities
+    description: Activity operations
+  - name: explore
+    description: Explore Riyadh content
+  - name: favorites
+    description: User favorites
+  - name: preferences
+    description: User travel preferences
 paths:
   /healthz:
     get:
@@ -24,7 +38,552 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/user:
+    get:
+      tags: [Auth]
+      operationId: getCurrentAuthUser
+      summary: Get the currently authenticated user
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+        - $ref: '#/components/parameters/SessionCookie'
+      responses:
+        '200':
+          description: Auth status resolved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUserEnvelope'
+  /login:
+    get:
+      tags: [Auth]
+      operationId: beginBrowserLogin
+      summary: Start the browser OIDC login flow
+      parameters:
+        - name: returnTo
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirect to the OIDC authorization endpoint.
+  /callback:
+    get:
+      tags: [Auth]
+      operationId: handleBrowserLoginCallback
+      summary: Complete the browser OIDC login flow
+      parameters:
+        - name: code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: iss
+          in: query
+          required: false
+          schema:
+            type: string
+
+      responses:
+        '302':
+          description: Redirect on success or failure.
+  /logout:
+    get:
+      tags: [Auth]
+      operationId: logoutBrowserSession
+      summary: Clear the session and begin OIDC logout
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+        - $ref: '#/components/parameters/SessionCookie'
+        - name: returnTo
+          in: query
+          required: false
+          schema:
+            type: string
+            default: /
+      responses:
+        '302':
+          description: Redirect to OIDC logout.
+  /mobile-auth/token-exchange:
+    post:
+      tags: [Auth]
+      operationId: exchangeMobileAuthorizationCode
+      summary: Exchange a mobile OIDC code for a session token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MobileTokenExchangeRequest'
+      responses:
+        '200':
+          description: Session created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MobileTokenExchangeSuccess'
+        '400':
+          description: Missing or invalid required fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Token did not contain usable claims.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Token exchange failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /mobile-auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logoutMobileSession
+      summary: Delete a mobile session token
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+      responses:
+        '200':
+          description: Logout processed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutSuccess'
+
+  /openai/conversations:
+    get:
+      operationId: listOpenaiConversations
+      tags: [openai]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiConversation"
+    post:
+      operationId: createOpenaiConversation
+      tags: [openai]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenaiConversationInput"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversation"
+  /openai/conversations/{id}:
+    get:
+      operationId: getOpenaiConversation
+      tags: [openai]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+    delete:
+      operationId: deleteOpenaiConversation
+      tags: [openai]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+  /openai/conversations/{id}/messages:
+    get:
+      operationId: listOpenaiMessages
+      tags: [openai]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiMessage"
+    post:
+      operationId: sendOpenaiMessage
+      tags: [openai]
+      summary: Send a text message and receive a streaming text response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenaiMessageInput"
+      responses:
+        "200":
+          description: SSE stream of assistant text chunks
+          content:
+            text/event-stream: {}
+
+  # Rihla Trip Planning
+  /trips:
+    get:
+      operationId: listTrips
+      tags: [trips]
+      summary: List all saved trips for the current user
+      responses:
+        "200":
+          description: List of trips
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Trip"
+    post:
+      operationId: createTrip
+      tags: [trips]
+      summary: Save a generated itinerary as a trip
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TripInput"
+      responses:
+        "201":
+          description: Trip saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+  /trips/{id}:
+    get:
+      operationId: getTrip
+      tags: [trips]
+      summary: Get a trip with all days and activities
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Trip with full itinerary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TripWithDays"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    patch:
+      operationId: updateTrip
+      tags: [trips]
+      summary: Update trip metadata (rename, cover, etc.)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TripUpdate"
+      responses:
+        "200":
+          description: Updated trip
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    delete:
+      operationId: deleteTrip
+      tags: [trips]
+      summary: Delete a trip
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  # AI Planning
+  /plan:
+    post:
+      operationId: generateItinerary
+      tags: [trips]
+      summary: Generate a personalized Riyadh itinerary using AI (SSE stream)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanInput"
+      responses:
+        "200":
+          description: SSE stream of JSON itinerary chunks
+          content:
+            text/event-stream: {}
+
+  # Activity replacement
+  /activities/{id}/replace:
+    post:
+      operationId: replaceActivity
+      tags: [activities]
+      summary: Replace a single activity with an AI-generated alternative
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActivityReplaceInput"
+      responses:
+        "200":
+          description: SSE stream of replacement activity
+          content:
+            text/event-stream: {}
+
+  /activities/{id}:
+    patch:
+      operationId: updateActivity
+      tags: [activities]
+      summary: Update an activity's data directly
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActivityUpdate"
+      responses:
+        "200":
+          description: Updated activity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Activity"
+
+  # Explore
+  /explore:
+    get:
+      operationId: getExplore
+      tags: [explore]
+      summary: Get curated explore content grouped by category
+      responses:
+        "200":
+          description: Explore content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExploreContent"
+
+  /explore/search:
+    get:
+      operationId: searchExplore
+      tags: [explore]
+      summary: Search places and attractions
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Place"
+
+  # Favorites
+  /favorites:
+    get:
+      operationId: listFavorites
+      tags: [favorites]
+      summary: List user's favorite places
+      responses:
+        "200":
+          description: List of favorites
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Favorite"
+    post:
+      operationId: addFavorite
+      tags: [favorites]
+      summary: Add a place to favorites
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FavoriteInput"
+      responses:
+        "201":
+          description: Favorite added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Favorite"
+  /favorites/{id}:
+    delete:
+      operationId: removeFavorite
+      tags: [favorites]
+      summary: Remove a favorite
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removed
+
+  # Preferences
+  /preferences:
+    get:
+      operationId: getPreferences
+      tags: [preferences]
+      summary: Get user travel preferences
+      responses:
+        "200":
+          description: User preferences
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserPreferences"
+    put:
+      operationId: savePreferences
+      tags: [preferences]
+      summary: Save user travel preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserPreferencesInput"
+      responses:
+        "200":
+          description: Updated preferences
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserPreferences"
+
 components:
+  parameters:
+    AuthorizationSessionHeader:
+      name: Authorization
+      in: header
+      required: false
+      description: Opaque session token — `Bearer <sid>`.
+      schema:
+        type: string
+    SessionCookie:
+      name: sid
+      in: cookie
+      required: false
+      description: Browser session cookie.
+      schema:
+        type: string
+
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +593,501 @@ components:
       required:
         - status
 
+    # Auth schemas
+    AuthUser:
+      type: object
+      required: [id, email, firstName, lastName, profileImageUrl]
+      properties:
+        id:
+          type: string
+        email:
+          type: [string, 'null']
+        firstName:
+          type: [string, 'null']
+        lastName:
+          type: [string, 'null']
+        profileImageUrl:
+          type: [string, 'null']
+    AuthUserEnvelope:
+      type: object
+      required: [user]
+      properties:
+        user:
+          oneOf:
+            - $ref: '#/components/schemas/AuthUser'
+            - type: 'null'
+    MobileTokenExchangeRequest:
+      type: object
+      required: [code, code_verifier, redirect_uri, state]
+      properties:
+        code:
+          type: string
+          minLength: 1
+        code_verifier:
+          type: string
+          minLength: 1
+        redirect_uri:
+          type: string
+          minLength: 1
+        state:
+          type: string
+          minLength: 1
+        nonce:
+          type: string
+          minLength: 1
+    MobileTokenExchangeSuccess:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+    LogoutSuccess:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+          const: true
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    # OpenAI schemas
+    OpenaiConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - createdAt
+    OpenaiMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+    OpenaiConversationInput:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+    OpenaiMessageInput:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+    OpenaiConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpenaiMessage"
+      required:
+        - id
+        - title
+        - createdAt
+        - messages
+    OpenaiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    # Trip schemas
+    Activity:
+      type: object
+      required: [id, tripDayId, time, title, description, location, latitude, longitude, estimatedCost, estimatedDuration, category, order]
+      properties:
+        id:
+          type: integer
+        tripDayId:
+          type: integer
+        time:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        location:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        estimatedCost:
+          type: string
+        estimatedDuration:
+          type: string
+        category:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        reason:
+          type: ["string", "null"]
+        order:
+          type: integer
+
+    TripDay:
+      type: object
+      required: [id, tripId, dayNumber, activities]
+      properties:
+        id:
+          type: integer
+        tripId:
+          type: integer
+        dayNumber:
+          type: integer
+        activities:
+          type: array
+          items:
+            $ref: "#/components/schemas/Activity"
+
+    Trip:
+      type: object
+      required: [id, title, summary, estimatedBudget, durationDays, localSecret, whyThisPlan, coverImageUrl, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        summary:
+          type: string
+        estimatedBudget:
+          type: string
+        durationDays:
+          type: integer
+        localSecret:
+          type: ["string", "null"]
+        whyThisPlan:
+          type: array
+          items:
+            type: string
+        coverImageUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    TripWithDays:
+      type: object
+      required: [id, title, summary, estimatedBudget, durationDays, localSecret, whyThisPlan, coverImageUrl, createdAt, updatedAt, days]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        summary:
+          type: string
+        estimatedBudget:
+          type: string
+        durationDays:
+          type: integer
+        localSecret:
+          type: ["string", "null"]
+        whyThisPlan:
+          type: array
+          items:
+            type: string
+        coverImageUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/TripDay"
+
+    TripInput:
+      type: object
+      required: [title, summary, estimatedBudget, durationDays, days]
+      properties:
+        title:
+          type: string
+        summary:
+          type: string
+        estimatedBudget:
+          type: string
+        durationDays:
+          type: integer
+        localSecret:
+          type: string
+        whyThisPlan:
+          type: array
+          items:
+            type: string
+        coverImageUrl:
+          type: string
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/TripDayInput"
+
+    TripDayInput:
+      type: object
+      required: [dayNumber, activities]
+      properties:
+        dayNumber:
+          type: integer
+        activities:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityInput"
+
+    ActivityInput:
+      type: object
+      required: [time, title, description, location, latitude, longitude, estimatedCost, estimatedDuration, category, order]
+      properties:
+        time:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        location:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        estimatedCost:
+          type: string
+        estimatedDuration:
+          type: string
+        category:
+          type: string
+        imageUrl:
+          type: string
+        reason:
+          type: string
+        order:
+          type: integer
+
+    TripUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        coverImageUrl:
+          type: string
+
+    ActivityUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+
+    PlanInput:
+      type: object
+      required: [preferences]
+      properties:
+        preferences:
+          $ref: "#/components/schemas/PlanPreferences"
+        conversationId:
+          type: ["integer", "null"]
+
+    PlanPreferences:
+      type: object
+      required: [visitReason, durationDays, groupType, budget, interests]
+      properties:
+        visitReason:
+          type: string
+        durationDays:
+          type: integer
+        groupType:
+          type: string
+        budget:
+          type: string
+        interests:
+          type: array
+          items:
+            type: string
+        additionalNotes:
+          type: ["string", "null"]
+        language:
+          type: string
+
+    ActivityReplaceInput:
+      type: object
+      required: [tripId, context]
+      properties:
+        tripId:
+          type: integer
+        context:
+          type: string
+
+    # Explore schemas
+    Place:
+      type: object
+      required: [id, name, description, category, imageUrl, rating, location, latitude, longitude]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        imageUrl:
+          type: string
+        rating:
+          type: number
+        location:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        openingHours:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        isHiddenGem:
+          type: boolean
+        isTrending:
+          type: boolean
+        isLuxury:
+          type: boolean
+        isFamilyFriendly:
+          type: boolean
+
+    ExploreSection:
+      type: object
+      required: [category, title, places]
+      properties:
+        category:
+          type: string
+        title:
+          type: string
+        places:
+          type: array
+          items:
+            $ref: "#/components/schemas/Place"
+
+    ExploreContent:
+      type: object
+      required: [sections]
+      properties:
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExploreSection"
+
+    # Favorites schemas
+    Favorite:
+      type: object
+      required: [id, placeId, placeName, placeCategory, placeImageUrl, placeLocation, createdAt]
+      properties:
+        id:
+          type: integer
+        placeId:
+          type: integer
+        placeName:
+          type: string
+        placeCategory:
+          type: string
+        placeImageUrl:
+          type: string
+        placeLocation:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    FavoriteInput:
+      type: object
+      required: [placeId]
+      properties:
+        placeId:
+          type: integer
+
+    # Preferences schemas
+    UserPreferences:
+      type: object
+      required: [id, userId, language, budgetRange, travelStyle, favoriteCategories, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        language:
+          type: string
+        budgetRange:
+          type: string
+        travelStyle:
+          type: string
+        favoriteCategories:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    UserPreferencesInput:
+      type: object
+      properties:
+        language:
+          type: string
+        budgetRange:
+          type: string
+        travelStyle:
+          type: string
+        favoriteCategories:
+          type: array
+          items:
+            type: string

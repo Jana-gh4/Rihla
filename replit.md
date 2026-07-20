@@ -1,45 +1,73 @@
-# [Project name]
+# Rihla — AI Travel Companion for Riyadh
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+An AI-powered travel companion that generates personalized Riyadh itineraries through conversational onboarding.
 
-## Run & Operate
+## Architecture
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+**Monorepo (pnpm workspaces)**
 
-## Stack
+| Package | Path | Purpose |
+|---|---|---|
+| `@workspace/rihla` | `artifacts/rihla` | React + Vite frontend |
+| `@workspace/api-server` | `artifacts/api-server` | Express API |
+| `@workspace/db` | `lib/db` | Drizzle ORM + PostgreSQL |
+| `@workspace/api-spec` | `lib/api-spec` | OpenAPI spec + codegen |
+| `@workspace/api-client-react` | `lib/api-client-react` | Generated React Query hooks |
+| `@workspace/api-zod` | `lib/api-zod` | Generated Zod schemas |
+| `@workspace/integrations-openai-ai-server` | `lib/integrations-openai-ai-server` | OpenAI SDK (server) |
+| `@workspace/replit-auth-web` | `lib/replit-auth-web` | useAuth() hook |
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+## Key Technologies
 
-## Where things live
+- **Auth**: Replit Auth (OIDC/PKCE via openid-client)
+- **Database**: Replit PostgreSQL + Drizzle ORM
+- **AI**: Replit AI Integrations proxy → OpenAI (env: `AI_INTEGRATIONS_OPENAI_BASE_URL`, `AI_INTEGRATIONS_OPENAI_API_KEY`)
+- **Maps**: React-Leaflet + OpenStreetMap (no API key needed)
+- **Frontend**: React + Vite, Wouter routing, Tailwind, shadcn/ui, Framer Motion, i18next (AR/EN + RTL)
+- **State**: Zustand + React Query
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+## Workflows
 
-## Architecture decisions
+- `artifacts/api-server: API Server` — Express API on `$PORT`
+- `artifacts/rihla: web` — Vite dev server on `$PORT`
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+## API Endpoints
 
-## Product
+All under `/api`:
+- `GET /healthz` — health check
+- `GET /login`, `GET /callback`, `GET /logout` — Replit Auth
+- `GET /auth/user` — current auth state
+- `GET/POST /trips`, `GET/PATCH/DELETE /trips/:id` — saved itineraries
+- `POST /plan` — AI itinerary generation (SSE stream)
+- `POST /activities/:id/replace` — AI activity replacement (SSE stream)
+- `PATCH /activities/:id` — direct activity update
+- `GET /explore`, `GET /explore/search` — browse Riyadh places
+- `GET/POST /favorites`, `DELETE /favorites/:id` — user favorites
+- `GET/PUT /preferences` — user travel preferences
+- `GET/POST /openai/conversations`, `POST /openai/conversations/:id/messages` — AI chat (SSE)
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+## Database Tables
 
-## User preferences
+`users`, `sessions` (auth), `conversations`, `messages` (AI chat), `places` (seeded Riyadh data), `trips`, `trip_days`, `activities`, `favorites`, `user_preferences`
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+## Development
 
-## Gotchas
+```bash
+# Install
+pnpm install
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+# Regenerate API client after openapi.yaml changes
+pnpm --filter @workspace/api-spec run codegen
 
-## Pointers
+# Push DB schema changes
+pnpm --filter @workspace/db run push
 
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+# Build API server
+pnpm --filter @workspace/api-server run build
+```
+
+## User Preferences
+
+- Deep emerald green (`--primary`) + warm gold (`--accent`) brand palette
+- Arabic/English i18n with full RTL support
+- Maps use OpenStreetMap (no API key required); Google Maps can be integrated later if the user provides a key
